@@ -1,0 +1,6 @@
+{
+  "semi": false,
+  "singleQuote": true,
+  "printWidth": 105,
+  "overrides": [{"files": "*.chrome", "options": {"parser":"babel"}}]
+}
