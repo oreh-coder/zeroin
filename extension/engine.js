@@ -23,8 +23,12 @@ async function check({ id, input, ai, label }) {
       if (verdict !== null) return { verdict, source: 'nano' }
       reason = 'unsure'
     } catch (error) {
-      reason = error.name === 'TimeoutError' ? 'timeout'
-        : error.message === 'Model not ready' ? 'unavailable' : 'error'
+      reason =
+        error.name === 'TimeoutError'
+          ? 'timeout'
+          : error.message === 'Model not ready'
+            ? 'unavailable'
+            : 'error'
     }
   }
   return { ...(await backup), reason }

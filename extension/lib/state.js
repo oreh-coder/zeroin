@@ -1,3 +1,4 @@
+import { youtubeId } from './video.js'
 import { normalizeSite } from './history.js'
 import { startRow, endPending, updateRow } from './activity.js'
 import { defaultBlocks, matchesDomain, parseDomain } from './domains.js'
@@ -173,7 +174,7 @@ export function command(state, msg, now = Date.now()) {
         if (s && msg.name === 'ai') {
           for (const [key, value] of Object.entries(s.verdicts))
             if (value.source !== 'user') delete s.verdicts[key]
-          if (s.page) s.page.titleKey = null
+          if (s.page && s.page.titleKey !== 'domain') s.page.titleKey = null
         }
       }
       break
@@ -206,7 +207,13 @@ export async function describe(tab, session, blockFirst = defaultBlocks) {
     if (/^(utm_|fbclid|gclid)/.test(key)) u.searchParams.delete(key)
   u.hash = ''
   if (domainOnly) {
-    return {tabId: tab.id, site, domainOnly, key: await fingerprint(session.id + u.href), titleKey:'domain'}
+    return {
+      tabId: tab.id,
+      site,
+      domainOnly,
+      key: await fingerprint(session.id + u.href),
+      titleKey: 'domain',
+    }
   }
   const title = (tab.title || '')
     .replace(/^\(\d+\)\s*/, '')
@@ -223,6 +230,7 @@ export async function describe(tab, session, blockFirst = defaultBlocks) {
     site,
     domainOnly,
     title,
+    videoId: youtubeId(u),
     short: site === 'youtube.com' && u.pathname.startsWith('/shorts/'),
   }
 }
@@ -275,7 +283,12 @@ export function visit(state, info, now = Date.now(), { skip, defer = false } = {
   })
   if (info.domainOnly) {
     const correction = s.verdicts[verdictKey(p)]
-    resolveCheck(state, p.token, correction?.source === 'user' ? correction : {source:'domain',verdict:false}, now)
+    resolveCheck(
+      state,
+      p.token,
+      correction?.source === 'user' ? correction : { source: 'domain', verdict: false },
+      now,
+    )
     return false
   }
   return !defer && !resolveSaved(state, now)

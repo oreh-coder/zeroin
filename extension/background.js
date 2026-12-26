@@ -1,3 +1,4 @@
+import { readVideo } from './lib/video.js'
 import {
   restoreState,
   deadline,
@@ -132,10 +133,26 @@ async function analyze(s, info, ai, label) {
   const input = { task: s.task, site: info.site, title: info.title, short: info.short }
   let result, timer
   try {
+    if (ai && info.videoId) {
+      const metadata = await Promise.race([
+        chrome.scripting
+          .executeScript({
+            target: { tabId: info.tabId },
+            injectImmediately: true,
+            func: readVideo,
+            args: [info.videoId],
+          })
+          .then((rows) => rows[0]?.result)
+          .catch(() => null),
+        new Promise((resolve) => setTimeout(() => resolve(null), 220)),
+      ])
+      if (metadata) input.video = metadata
+      if (data.active?.page?.token !== id) return
+    }
     result = await Promise.race([
       engine({ action: 'check', id, input, ai, label }),
       new Promise((resolve) => {
-        timer = setTimeout(() => resolve({source: 'labels', reason: 'timeout'}), 3100)
+        timer = setTimeout(() => resolve({ source: 'labels', reason: 'timeout' }), 3100)
       }),
     ])
   } catch {
@@ -160,10 +177,32 @@ async function analyze(s, info, ai, label) {
     if (resolveCheck(state, id, result) && current.page.verdict === false) await intervene(state)
   })
 }
+let recovery
+function retryFocus() {
+  if (recovery) return
+  recovery = setTimeout(() => {
+    recovery = null
+    if (data?.active?.away && !data.active.paused) run(observe)
+  }, 1200)
+}
 async function foreground() {
   const win = await chrome.windows.getLastFocused()
-  if (!win.focused || win.incognito) return null
-  return (await chrome.tabs.query({ active: true, windowId: win.id }))[0]
+  if (win.incognito || win.state === 'minimized') return null
+  const [tab] = await chrome.tabs.query({ active: true, windowId: win.id })
+  if (!tab || tab.incognito) return null
+  if (win.focused) return tab
+  // On macOS the toolbar popup can take native focus from its parent.
+  const popups = await chrome.runtime.getContexts({ contextTypes: ['POPUP'] })
+  if (popups.some((p) => p.windowId === win.id || p.windowId === -1)) return tab
+  if (!/^https?:/.test(tab.url)) return null
+  const probe = await chrome.scripting
+    .executeScript({
+      target: { tabId: tab.id },
+      injectImmediately: true,
+      func: () => document.visibilityState === 'visible' && document.hasFocus(),
+    })
+    .catch(() => [])
+  return probe[0]?.result ? tab : null
 }
 async function matches(s) {
   const info = await describe(await foreground(), s, data.blockFirst)
@@ -184,7 +223,7 @@ async function intervene({ active: s, settings }) {
     }
     const result = await chrome.scripting.executeScript({
       target: { tabId: p.tabId },
-      injectImmediately: p.source === 'domain',
+      injectImmediately: true,
       func: showGate,
       args: [
         {
@@ -198,11 +237,19 @@ async function intervene({ active: s, settings }) {
         },
       ],
     })
-    if (result[0]?.result) gateShown(s)
-    else allowRestricted(s)
+    if (result[0]?.result) {
+      gateShown(s)
+      return
+    }
   } catch {
-    allowRestricted(s)
+    // An immediate injection can race a document replacement.
   }
+  const tab = await chrome.tabs.get(p.tabId).catch(() => null)
+  if (!tab || tab.status === 'loading' || !(await matches(s))) {
+    refresh()
+    return
+  }
+  allowRestricted(s)
 }
 // Nudge generation never delays a page verdict or either button.
 function prepareModel(state) {
@@ -228,6 +275,7 @@ async function observe(state, defer = false) {
   const tab = await foreground()
   if (!tab) {
     if (!s.away) away(s)
+    retryFocus()
     return
   }
   if (defer && !tab.url && tab.status === 'loading') return
@@ -240,16 +288,21 @@ async function observe(state, defer = false) {
     analyze(structuredClone(s), info, state.settings.ai, state.labels[info.site]).catch(() => {})
   } else if (p.verdict === false && !p.choice && !p.shown) await intervene(state)
 }
-let debounce
-function refresh(delay = 1500, track = false) {
+let debounce, batchStart
+function refresh(delay = 250, track = false) {
   if (data && (!data.active || data.active.paused)) return
   // Record a foreground change now, but wait for a stable title before asking AI.
   if (track) run((state) => observe(state, true))
+  batchStart ??= Date.now()
   clearTimeout(debounce)
-  debounce = setTimeout(() => {
-    debounce = null
-    run(observe)
-  }, delay)
+  debounce = setTimeout(
+    () => {
+      debounce = null
+      batchStart = null
+      run(observe)
+    },
+    Math.min(delay, Math.max(0, batchStart + 600 - Date.now())),
+  )
 }
 async function handle(state, msg, sender) {
   if (msg.action === 'decide') {
@@ -282,7 +335,7 @@ async function handle(state, msg, sender) {
   }
   if (!sender.url?.startsWith(chrome.runtime.getURL(''))) throw new Error('Extension page required.')
   if (msg.action === 'get') {
-    if (!debounce) await observe(state)
+    if (!debounce || state.active?.away) await observe(state)
     return
   }
   command(state, msg)
@@ -310,20 +363,31 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   )
   return true
 })
-chrome.tabs.onActivated.addListener(() => refresh(1500, true))
+chrome.tabs.onActivated.addListener(() => refresh(250, true))
 chrome.windows.onFocusChanged.addListener((id) =>
-  id === chrome.windows.WINDOW_ID_NONE ? refresh(40) : refresh(1500, true),
+  id === chrome.windows.WINDOW_ID_NONE ? refresh(250) : refresh(250, true),
 )
 chrome.tabs.onUpdated.addListener((id, change, tab) => {
-  if ((data && !data.active) || !tab.active || (!change.url && !Object.hasOwn(change,'title') && !change.status)) return
-  if (!change.url && !change.status && data?.active?.page?.tabId === id && data.active.page.titleKey === 'domain') return
+  if (
+    (data && !data.active) ||
+    !tab.active ||
+    (!change.url && !Object.hasOwn(change, 'title') && !change.status && !change.audible)
+  )
+    return
+  if (
+    !change.url &&
+    !change.status &&
+    data?.active?.page?.tabId === id &&
+    data.active.page.titleKey === 'domain'
+  )
+    return
   if (change.status === 'loading' && !change.url) {
     run((state) => {
       const p = state.active?.page
       if (p?.tabId === id) p.shown = false
     })
   }
-  refresh(1500, true)
+  refresh(250, true)
 })
 chrome.tabs.onRemoved.addListener((id) => {
   if (!data || data.active?.page?.tabId === id) refresh(40)

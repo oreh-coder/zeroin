@@ -53,17 +53,45 @@ function pageStatus(session) {
   return p.verdict === true ? 'On task' : 'No clear match'
 }
 
-const activityIcons = {blocked:'block', kept:'clock', allowed:'check', corrected:'check', checking:'clock', skipped:'skip'}
-function logEntry({site, outcome, reason, source}) {
+const activityIcons = {
+  blocked: 'block',
+  kept: 'clock',
+  allowed: 'check',
+  corrected: 'check',
+  checking: 'clock',
+  skipped: 'skip',
+}
+function logEntry({ site, outcome, reason, source }) {
   const label = outcomes[outcome]
   const why = reasons[reason]
-  const detail = [sources[source],why].filter(Boolean).join(' · ')
+  const detail = [sources[source], why].filter(Boolean).join(' · ')
   const visible = outcome === 'skipped' && why ? label + ' · ' + why : label
-  const content = '<span class="log-site">' + esc(site) + '</span>' +
-    '<span class="outcome ' + esc(outcome) + '">' + icon(activityIcons[outcome], 13) + esc(visible) + '</span>'
-  return '<li>' + (detail && outcome !== 'skipped'
-    ? '<details><summary title="' + esc(detail) + '">' + content + '</summary><div class="log-source">' + esc(detail) + '</div></details>'
-    : '<div class="log-row">' + content + '</div>') + '</li>'
+  const content =
+    '<span class="log-site" title="' +
+    esc(site) +
+    '">' +
+    esc(site) +
+    '</span>' +
+    (detail && outcome !== 'skipped' ? icon('down', 12) : '') +
+    '<span class="outcome ' +
+    esc(outcome) +
+    '">' +
+    icon(activityIcons[outcome], 13) +
+    esc(visible) +
+    '</span>'
+  return (
+    '<li>' +
+    (detail && outcome !== 'skipped'
+      ? '<details><summary title="' +
+        esc(detail) +
+        '">' +
+        content +
+        '</summary><div class="log-source">' +
+        esc(detail) +
+        '</div></details>'
+      : '<div class="log-row">' + content + '</div>') +
+    '</li>'
+  )
 }
 
 export async function mount(platform) {
@@ -102,12 +130,24 @@ export async function mount(platform) {
   function activity(session) {
     const rows = session.activity ?? []
     return `<section class="activity" aria-label="Activity log">
-      <div class="between log-heading"><h2>${icon('activity',16)}Activity log</h2>
-      ${!rows.length ? '' : confirmLog
-        ? '<div class="row">' + btn('keep-log','Cancel','link') + btn('clear-log','Clear log','link danger') + '</div>'
-        : btn('ask-log','Clear','link')}</div>
-      ${rows.length ? '<ol id="activity-list" aria-live="polite" aria-relevant="additions text" tabindex="0">' + rows.map(logEntry).join('') + '</ol>'
-        : '<p class="no-activity">No pages checked yet.</p>'}
+      <div class="between log-heading"><h2>${icon('activity', 16)}Activity log${rows.length ? '<span class="log-count">' + rows.length + '</span>' : ''}</h2>
+      ${
+        !rows.length
+          ? ''
+          : confirmLog
+            ? '<div class="row">' +
+              btn('keep-log', 'Cancel', 'link') +
+              btn('clear-log', 'Clear log', 'link danger') +
+              '</div>'
+            : btn('ask-log', 'Clear', 'link')
+      }</div>
+      ${
+        rows.length
+          ? '<ol id="activity-list" aria-live="polite" aria-relevant="additions text" tabindex="0">' +
+            rows.map(logEntry).join('') +
+            '</ol>'
+          : '<p class="no-activity">No activity to show.</p>'
+      }
       </section>`
   }
   function timer() {
@@ -119,15 +159,20 @@ export async function mount(platform) {
       <i class="spark"></i><i class="spark two"></i>
       ${s ? '<div class="tag">' + (s.paused ? 'Paused' : drifting ? 'Off task · Timer paused' : 'Focused') + '</div>' : ''}
       <div class="clock" id="clock" role="timer">${clock(s ? remaining(s) : minutes * 60000)}</div></div>`
-    const method = p?.source === 'domain' ? 'Block first'
-      : p?.source === 'user' ? 'Your correction'
-      : platform.preview
-      ? 'Demo checks'
-      : p?.source === 'labels'
-        ? 'Site labels'
-        : state.settings.ai && status === 'available'
-          ? 'Gemini Nano'
-          : 'Site labels'
+    const method =
+      p?.source === 'domain'
+        ? 'Block first'
+        : p?.source === 'user'
+          ? 'Your correction'
+          : platform.preview
+            ? 'Demo checks'
+            : p?.source === 'nano'
+              ? 'Gemini Nano'
+              : p?.source === 'labels'
+                ? 'Site labels'
+                : state.settings.ai && status === 'available'
+                  ? 'Gemini Nano'
+                  : 'Site labels'
     const setup = state.settings.ai && !s && ['downloadable', 'downloading'].includes(status)
     const footer = `<div class="foot">${btn(setup ? 'lab' : 'settings', icon(setup ? 'sparkle' : 'shield', 16) + (setup ? 'Set up Gemini Nano' : method) + icon('right', 13), '')}
       <span>${platform.preview ? 'Interactive preview' : 'On this device'}</span></div>`
@@ -223,9 +268,12 @@ export async function mount(platform) {
             return `<div class="between site">
           <div class="meter"><div class="between"><b title="${esc(host)}">${esc(host)}</b><small>${fmt(visits)} visit${visits === 1 ? '' : 's'}</small></div>
           <div class="progress"><div style="width:${(100 * visits) / visible[0].visits}%"></div></div></div>
-          <select data-host="${esc(host)}" data-kind="${label}" aria-label="Category for ${esc(host)}">
-            ${labels.map((l) => `<option ${l === label ? 'selected' : ''}>${l}</option>`).join('')}
-          </select>
+          <span class="site-picker" data-kind="${label}">
+            <select data-host="${esc(host)}" aria-label="Category for ${esc(host)}">
+              ${labels.map((l) => `<option ${l === label ? 'selected' : ''}>${l}</option>`).join('')}
+            </select>
+            ${icon('down', 16)}
+          </span>
         </div>`
           })
           .join('') ||
@@ -246,24 +294,24 @@ export async function mount(platform) {
     return (
       header('Settings') +
       `<div class="scroll settings">
-      ${toggle('ai', 'Use Gemini Nano', pref.ai ? info[status] : 'Only site labels are used. Unlabeled pages stay open.')}
+      ${toggle('ai', 'Use Gemini Nano', pref.ai ? info[status] : 'Block first and site labels still apply. Other pages stay open.')}
       ${btn('lab', (status === 'available' ? 'Test 20 titles' : 'Model setup & accuracy test') + icon('external', 15), 'link')}
       <section class="panel block-first">
         <b>Block first</b>
-        <p>During focus, block these sites and their subdomains without reading titles. Keep visiting still works for 5 minutes.</p>
+        <p>Block these sites and their subdomains during focus without checking titles. You can still choose Keep visiting for 5 minutes.</p>
         <form id="domain-form" class="row">
           <input id="domain" aria-label="Domain to block" required type="text" inputmode="url" placeholder="example.com" autocomplete="off" spellcheck="false">
           <button class="secondary" type="submit">Add</button>
         </form>
         <p id="domain-error" role="alert"></p>
-        <ul>${(state.blockFirst ?? []).map(domain=>`<li class="between"><span>${esc(domain)}</span><button type="button" class="icon" data-act="remove-domain" data-domain="${esc(domain)}" aria-label="Remove ${esc(domain)}" title="Remove ${esc(domain)}">${icon('close',14)}</button></li>`).join('')}</ul>
+        <ul>${(state.blockFirst ?? []).map((domain) => `<li class="between"><span>${esc(domain)}</span><button type="button" class="icon" data-act="remove-domain" data-domain="${esc(domain)}" aria-label="Remove ${esc(domain)}" title="Remove ${esc(domain)}">${icon('close', 14)}</button></li>`).join('')}</ul>
       </section>
       ${toggle('nudges', 'AI-written nudges', 'Have Gemini write a short reminder for this task.')}
       ${toggle('notify', 'Session notifications', 'Let me know when the timer ends.')}
       <div class="panel"><b>History access</b>
       <p>${platform.preview ? 'The preview uses sample visits only.' : allowed ? 'Enabled for reports you open. Results are not saved.' : 'Off. The timer works without history access.'}</p>
       ${allowed && !platform.preview ? btn('revoke', 'Remove access', 'link') : ''}</div>
-      <div class="panel"><b>Local data</b><p>Activity stays on this device until you clear it or dismiss the recap. The log keeps site names and decisions. Titles and full URLs aren’t saved.</p>
+      <div class="panel"><b>Local data</b><p>The log keeps up to 100 recent checks on this device. It clears with the recap. Titles and full URLs aren’t saved.</p>
       ${confirmClear ? `<p>Delete your site labels and last recap?</p><div class="row">${btn('cancel-clear', 'Cancel', 'link')}${btn('clear', 'Delete', 'link danger')}</div>` : state.active ? '<p>End the session to clear local data.</p>' : btn('confirm', 'Clear labels & recap', 'link danger')}
       <p role="status">${notice}</p></div></div>`
     )
@@ -271,10 +319,12 @@ export async function mount(platform) {
   function draw() {
     const log = $('activity-list')
     const top = log?.scrollTop || 0
-    const open = log ? Array.from(log.querySelectorAll('li'),li=>li.querySelector('details')?.open) : []
+    const open = log
+      ? Array.from(log.querySelectorAll('li'), (li) => li.querySelector('details')?.open)
+      : []
     const sameLog = log && log.dataset.session === state.active?.id
-    app.classList.toggle('running',view === 'timer' && !!state.active)
-    app.classList.toggle('finished',view === 'timer' && !state.active && !!state.recap)
+    app.classList.toggle('running', view === 'timer' && !!state.active)
+    app.classList.toggle('finished', view === 'timer' && !state.active && !!state.recap)
     app.innerHTML =
       (view === 'settings' ? settings() : view === 'report' ? reportView() : timer()) +
       '<div id="error" role="alert"></div>'
@@ -283,11 +333,11 @@ export async function mount(platform) {
       next.dataset.session = state.active?.id ?? ''
       if (sameLog) {
         const offset = next.children.length - open.length
-        open.forEach((shown,i)=>{
-          const detail = next.children[i+offset]?.querySelector('details')
+        open.forEach((shown, i) => {
+          const detail = next.children[i + offset]?.querySelector('details')
           if (shown && detail) detail.open = true
         })
-        if (top) next.scrollTop = top + Math.max(0,offset)*(next.firstElementChild?.offsetHeight || 0)
+        if (top) next.scrollTop = top + Math.max(0, offset) * (next.firstElementChild?.offsetHeight || 0)
       }
     }
     platform.changed?.(state, view)
@@ -368,10 +418,10 @@ export async function mount(platform) {
         break
       case 'remove-domain': {
         const top = app.querySelector('.scroll').scrollTop
-        await send('blockDomain', {host:button.dataset.domain,remove:true})
+        await send('blockDomain', { host: button.dataset.domain, remove: true })
         draw()
         app.querySelector('.scroll').scrollTop = top
-        $('domain').focus({preventScroll:true})
+        $('domain').focus({ preventScroll: true })
         return
       }
       case 'ask-log':
@@ -452,12 +502,12 @@ export async function mount(platform) {
     if (event.target.id === 'domain-form') {
       const top = app.querySelector('.scroll').scrollTop
       try {
-        await send('blockDomain',{host:$('domain').value})
+        await send('blockDomain', { host: $('domain').value })
         draw()
-        app.querySelector('.scroll').scrollTop=top
-        $('domain').focus({preventScroll:true})
+        app.querySelector('.scroll').scrollTop = top
+        $('domain').focus({ preventScroll: true })
       } catch (e) {
-        if ($('domain-error')) $('domain-error').textContent=e.message
+        if ($('domain-error')) $('domain-error').textContent = e.message
       }
       return
     }

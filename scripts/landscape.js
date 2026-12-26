@@ -326,6 +326,44 @@ rect(142, 72, 11, 2, 'ee4d82')
 rect(142, 72, 5, 1, 'ffadad')
 for (let i = 0; i < 23; i++)
   ellipse(154 + i, 86 + Math.round(Math.sin(i / 6) * 3) - Math.max(0, i - 19) * 2, 2, 2, '24192e')
+// A flowering branch frames the sky without crossing the clock.
+for (let i = 0; i < 39; i++) {
+  const y = Math.floor(i / 3) + (i > 20 ? 1 : 0)
+  rect(191 - i, y, 1, i < 12 ? 4 : i < 25 ? 2 : 1, '7a345a')
+  if (i < 18) rect(190 - i, i + 2, 1, 2, '7a345a')
+  if (i < 13) rect(176 - i, 6 - Math.floor(i / 2), 1, 1, '7a345a')
+}
+for (const [x, y] of [
+  [157, 11],
+  [163, 10],
+  [170, 6],
+  [175, 8],
+  [165, 0],
+  [171, 2],
+  [178, 1],
+  [180, 12],
+  [174, 16],
+  [185, 5],
+  [188, 0],
+  [190, 9],
+]) {
+  sprite(x - 3, y - 3, ['..ppp..', '.ppffp.', 'pffpfpp', 'fpprpfp', '.pfpfp.', '.pppps.', '..ss...'], {
+    p: 'ffcbdb',
+    f: 'fff6e3',
+    r: 'ad375f',
+    s: 'e85b92',
+  })
+}
+for (const [x, y] of [
+  [159, 19],
+  [143, 10],
+  [167, 25],
+  [184, 19],
+  [155, 29],
+]) {
+  rect(x, y, 2, 1, 'fff3de')
+  rect(x, y + 1, 1, 1, 'ed709e')
+}
 save('extension/assets/dusk')
 // Wide, darker companion scene for the standalone demo
 init(640, 396)

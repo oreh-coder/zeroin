@@ -3,7 +3,8 @@
 export async function showGate({ token, task, site, remainingMs, source, art, nudge }, preview) {
   const runtime = preview ? null : chrome.runtime
   const slot = '__zeroinPrompt'
-  if (globalThis[slot]?.token === token) return true
+  if (globalThis[slot]?.token === token && globalThis[slot].host.isConnected) return true
+  if (!document.documentElement) return false
   if (document.fullscreenElement) await document.exitFullscreen().catch(() => {})
   globalThis[slot]?.remove(false)
   const host = document.createElement('div')
@@ -55,7 +56,13 @@ export async function showGate({ token, task, site, remainingMs, source, art, nu
     'small',
     section,
     'zeroin  ·  ' +
-      (source === 'domain' ? 'Block first' : source === 'nano' ? 'Gemini Nano' : source === 'rules' ? 'Demo' : 'Site label') +
+      (source === 'domain'
+        ? 'Block first'
+        : source === 'nano'
+          ? 'Gemini Nano'
+          : source === 'rules'
+            ? 'Demo'
+            : 'Site label') +
       '  ·  ' +
       site,
   )
@@ -119,7 +126,7 @@ export async function showGate({ token, task, site, remainingMs, source, art, nu
     if (message.action === 'line' && message.text) title.textContent = message.text
   }
   runtime?.onMessage.addListener(receive)
-  globalThis[slot] = { token, remove }
+  globalThis[slot] = { token, remove, host }
   async function handle(choice) {
     if (busy || ended) return
     busy = true

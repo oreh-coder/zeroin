@@ -23,9 +23,13 @@
 * {
   box-sizing: border-box;
 }
-body {
+/* Chrome measures the action popup before it assigns its viewport. A vw
+   limit here would feed a narrow initial measurement back into the layout. */
+html.popup,
+html.popup body {
   width: 400px;
-  max-width: 100vw;
+}
+body {
   color: var(--ink);
   background: var(--cream);
   font:
@@ -592,25 +596,42 @@ input[type='number']:focus {
   margin-top: 5px;
   height: 5px;
 }
-.site select {
+.site-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+  border-radius: 9px;
   background: #faecee;
-  border: 0;
-  font-size: 11px;
-  font-weight: 650;
-  padding: 6px 4px;
-  border-radius: 8px;
-  width: 112px;
-  justify-self: end;
 }
-.site select[data-kind='Entertainment'] {
+.site-picker select {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-radius: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 650;
+  padding: 7px 32px 7px 10px;
+  min-width: 134px;
+}
+.site-picker select:focus-visible {
+  outline-offset: -2px;
+}
+.site-picker > svg {
+  position: absolute;
+  right: 9px;
+  pointer-events: none;
+}
+.site-picker[data-kind='Entertainment'] {
   background: #ffe4d7;
   color: #944126;
 }
-.site select[data-kind='Study'] {
+.site-picker[data-kind='Study'] {
   background: #d9eee1;
   color: #296345;
 }
-.site select[data-kind='Mixed'] {
+.site-picker[data-kind='Mixed'] {
   background: #ffe0ea;
   color: #952454;
 }
@@ -715,7 +736,320 @@ input[type='number']:focus {
   opacity: 1;
   box-shadow: 0 3px #a22753;
 }
-.site select[data-kind='Work'] {
+.site-picker[data-kind='Work'] {
   background: #dfeafb;
   color: #3b5072;
+}
+@media (forced-colors: active) {
+  .site-picker select {
+    appearance: auto;
+    padding-inline: 8px;
+    border: 1px solid ButtonText;
+  }
+  .site-picker > svg {
+    display: none;
+  }
+}
+
+/* Keep the latest decisions and both actions visible in the Chrome popup. */
+#app:is(.running, .finished) {
+  padding-bottom: 14px;
+}
+:is(.running, .finished) header {
+  height: 56px;
+}
+.sessions {
+  height: 156px;
+  aspect-ratio: auto;
+}
+.sessions:before {
+  background-position: center 62%;
+}
+.sessions .clock {
+  font-size: 70px;
+  margin-top: 22px;
+}
+.sessions .tag {
+  top: 7px;
+}
+.running .progress {
+  margin-top: 9px;
+  height: 5px;
+}
+.running .detail {
+  margin: 11px 0 13px;
+}
+.detail h2 {
+  font-size: 18px;
+  margin-bottom: 4px;
+  -webkit-line-clamp: 1;
+}
+.detail .status span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.running :is(.primary, .secondary) {
+  min-height: 42px;
+}
+.running .foot {
+  margin-top: 8px;
+}
+.running .row.buttons {
+  margin-top: 5px;
+}
+.running .drift {
+  margin-top: 2px;
+}
+.activity {
+  margin: 16px 0 0;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+.log-heading {
+  min-height: 26px;
+}
+.log-heading h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 750;
+  font-size: 14px;
+  letter-spacing: -0.25px;
+}
+.log-heading h2 svg {
+  color: var(--rose);
+}
+.log-count {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.log-heading .link {
+  font-size: 12px;
+  min-height: 24px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.log-heading .danger {
+  color: #ac2647;
+}
+.activity ol,
+.block-first ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.activity ol {
+  margin-top: 3px;
+  max-height: 102px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #e6b4c5 transparent;
+}
+.activity :is(ol, summary):focus-visible {
+  outline: 2px solid var(--rose);
+  outline-offset: -2px;
+}
+.activity summary,
+.log-row {
+  display: flex;
+  list-style: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 3px;
+  border-radius: 8px;
+}
+.activity summary {
+  cursor: pointer;
+}
+.activity summary > svg {
+  color: var(--muted);
+  margin-left: -4px;
+}
+.activity details[open] summary > svg {
+  transform: rotate(180deg);
+}
+.activity .outcome {
+  margin-left: auto;
+}
+.activity summary::-webkit-details-marker {
+  display: none;
+}
+.activity summary:hover,
+.activity details[open] {
+  background: #fff0f1;
+  border-radius: 8px;
+}
+.log-site,
+.block-first li span {
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.18px;
+}
+.outcome {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 4px;
+  font-size: 11.5px;
+  line-height: 16px;
+  font-weight: 700;
+  background: #f2eae7;
+  color: #755e68;
+  border-radius: 7px;
+  padding: 3px 8px;
+}
+.outcome:is(.allowed, .corrected) {
+  background: #dff2e7;
+  color: #236344;
+}
+.outcome.blocked {
+  background: #ffe0e5;
+  color: #a72148;
+}
+.outcome.kept {
+  background: #ffebce;
+  color: #85480d;
+}
+.outcome.checking {
+  background: var(--blush);
+  color: var(--dark);
+}
+.no-activity,
+.log-source {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 0 4px 6px;
+}
+.no-activity {
+  padding: 9px 0 7px;
+}
+.recap .scenery.small {
+  height: 100px;
+}
+.recap h1 {
+  margin-top: 10px;
+  font-size: 23px;
+}
+.recap .lead {
+  margin: 3px 0 10px;
+  -webkit-line-clamp: 1;
+}
+.recap .totals {
+  margin: 0;
+  padding: 10px 6px;
+}
+.totals b {
+  white-space: nowrap;
+  font-size: clamp(15px, 5.4vw, 21px);
+}
+.recap .activity {
+  margin-top: 9px;
+  padding-top: 4px;
+  border: 0;
+}
+.recap .note {
+  margin: 8px 0 11px;
+}
+.recap .primary {
+  min-height: 44px;
+}
+.recap .bottomLink {
+  margin-top: 6px;
+  min-height: 30px;
+}
+.block-first .row {
+  margin-top: 11px;
+  gap: 7px;
+}
+.block-first input[type='text'] {
+  font-size: 14px;
+  padding: 8px 11px;
+  border-radius: 10px;
+}
+.block-first .secondary {
+  width: auto;
+  min-height: 40px;
+  color: var(--dark);
+  background: var(--blush);
+  border: 1px solid #f5bfd1;
+}
+.block-first li {
+  min-height: 31px;
+  padding-left: 2px;
+}
+.block-first .icon {
+  width: 30px;
+  height: 30px;
+  color: var(--muted);
+}
+#domain-error {
+  color: #a72148;
+}
+@media (max-width: 355px) {
+  #app {
+    padding-inline: 12px;
+  }
+  .brand {
+    font-size: 21px;
+    gap: 6px;
+  }
+  .brand img {
+    width: 27px;
+    height: 27px;
+  }
+  .sessions {
+    height: 132px;
+  }
+  .sessions .clock {
+    font-size: 60px;
+  }
+  .sessions .tag {
+    letter-spacing: 1px;
+  }
+  .presets .preset {
+    font-size: 11.5px;
+  }
+  .preset svg {
+    display: none;
+  }
+  .outcome {
+    font-size: 11px;
+    padding-inline: 5px;
+    gap: 2px;
+  }
+  .outcome.skipped {
+    max-width: 63%;
+    text-align: right;
+  }
+  .log-site {
+    font-size: 12px;
+  }
+  .recap .primary {
+    font-size: 14px;
+    padding-inline: 4px;
+  }
+  .foot {
+    font-size: 11px;
+  }
+  .detail .status {
+    font-size: 12px;
+  }
+  .running .drift {
+    font-size: 11.5px;
+  }
+  .tabs button {
+    font-size: 11.5px;
+  }
 }

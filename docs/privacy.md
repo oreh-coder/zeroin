@@ -12,9 +12,13 @@ After the first invitation, zeroin queries history only when you open or refresh
 
 ## Focus sessions
 
-While the timer runs, zeroin checks the active tab in the focused window. The on-device classifier receives the task, hostname and title. A separate request can use the task to write a reminder. No page text, screenshots, form entries or audio go to the classifier.
+While the timer runs, zeroin checks the active tab in the focused window. Chrome can supply both the URL and title. For **Block first** sites, zeroin checks the hostname and skips the title entirely. The default rules cover `facebook.com`, `messenger.com` and their subdomains. Adding a web address saves just the domain. Remove individual rules in Settings.
 
-Chrome’s extension storage holds your settings, first-use flag, edited labels, current task, counters, timestamps and any generated reminder. Session data includes the active hostname, tab-specific passes and page decisions keyed by opaque identifiers. zeroin doesn’t save full URLs or page titles. Ending the session clears those decisions and passes. Your recap stays until you dismiss, replace or clear it. zeroin also removes recaps older than a day and retires day-old manual pauses the next time it checks its state.
+For other eligible pages, the on-device classifier receives the task, hostname and title when enabled. A separate request can use the task to write a reminder. For a YouTube video, zeroin can also read its public title, channel, genre and live status from the active page and pass them to Gemini Nano. Those fields stay in memory for the check. It does not read chat, comments, form entries, screenshots or audio.
+
+**Activity log** keeps up to 100 recent entries for the current session. Each entry contains a site name or a generic Chrome label, a decision and, when relevant, its source and a reason. It records foreground activity only while checks are running. A manual pause stops new entries. It never queries Chrome history. **Clear** removes the log from the session or recap and leaves counters, passes and site labels alone.
+
+Chrome’s extension storage holds your settings, first-use flag, edited labels, domain rules, current task, activity log, counters, timestamps and any generated reminder. Session data includes the active hostname, tab-specific passes and page decisions keyed by opaque identifiers. zeroin doesn’t save full URLs or page titles. Ending the session clears the decision cache and passes. The recap, including the activity log, stays until you dismiss, replace or clear it. zeroin also removes recaps older than a day and retires day-old manual pauses the next time it checks its state.
 
 A page can prevent Chrome from displaying a reminder. Browser settings, local files, the Chrome Web Store and incognito tabs are excluded. The extension can’t tell whether you’re working outside Chrome. The countdown continues there unless you pause it.
 

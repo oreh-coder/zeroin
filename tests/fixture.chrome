@@ -69,6 +69,12 @@ try {
     return p?.verdict === true && p
   })
   report.lecture = good.source
+  const newest = async () => (await ask('get')).active.activity[0]
+  const firstRow = await newest()
+  assert(
+    firstRow.site === '127.0.0.1' && firstRow.outcome === 'allowed' && firstRow.source === good.source,
+    'Missing lecture activity',
+  )
   assert(!good.shown, 'Lecture was blocked')
   report.engine = !!(await chrome.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'] })).length
   assert(report.engine, 'Offscreen document not running')
@@ -97,6 +103,7 @@ try {
   })
   report.promptMs = Date.now() - begin
   const bad = await current()
+  assert((await newest()).outcome === 'blocked', 'Prompt not reflected in the activity log')
   assert(bad.shown && bad.verdict === false && report.promptMs < 5000, 'Short not blocked within 5s')
   const choose = async (choice, token) => {
     const [{ result }] = await chrome.scripting.executeScript({
@@ -110,6 +117,7 @@ try {
   assert(!(await chrome.alarms.get('finish')), 'Finish alarm while drifting')
   const frozen = remaining((await ask('get')).active)
   await choose('keep', bad.token)
+  assert((await newest()).outcome === 'kept', 'Keep visiting missing')
   const pass = await chrome.alarms.get('pass')
   assert(Math.abs(pass.scheduledTime - Date.now() - 300000) < 2000, 'Five minute alarm')
   await chrome.scripting.executeScript({
@@ -121,6 +129,7 @@ try {
     return p.key !== bad.key && p.choice === 'keep' && !p.shown && p
   })
   assert(remaining((await ask('get')).active) === frozen, 'Countdown advanced on a detour')
+  assert((await newest()).reason === 'pass', 'Missing 5-minute pass in log')
   report.snoozed = true
   if (waitForPass) {
     await delay(pass.scheduledTime - Date.now() + 700)
@@ -144,6 +153,7 @@ try {
     return p?.tabId === other.id && p.shown && p
   })
   await choose('correct', p.token)
+  assert((await newest()).outcome === 'corrected', 'Correction missing')
   assert((await current()).verdict === true, 'Correction failed')
   await chrome.scripting.executeScript({
     target: { tabId: other.id },
@@ -163,6 +173,10 @@ try {
     async () => !(await chrome.tabs.query({})).some((t) => t.id === other.id),
   )
   const final = await ask('finish')
+  assert(
+    final.recap.activity.some((r) => r.reason === 'closed'),
+    'Closed tab missing in recap',
+  )
   assert(final.recap.kept === (waitForPass ? 2 : 1) && final.recap.drifted > 0, 'Incorrect recap')
   assert(final.seenReport, 'Report unexpectedly re-enabled')
   report.decisions = ['keep', 'correct', 'close']
@@ -187,6 +201,160 @@ try {
       async () => !(await chrome.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'] })).length,
     )
   }
+  // A domain rule takes precedence even for a lecture and a Study label.
+  await ask('label', { host: '127.0.0.1', label: 'Study' })
+  await ask('blockDomain', { host: base + '/domain-test' })
+  const domainTab = await chrome.tabs.create({ url: base + '/domain-test', active: true })
+  await until(
+    'Test page did not load',
+    async () => (await chrome.tabs.get(domainTab.id)).status === 'complete',
+  )
+  const startDomain = Date.now()
+  const domainSession = (await ask('start', { task: 'homework math', minutes: 25 })).active
+  const forced = domainSession.page
+  report.domainMs = Date.now() - startDomain
+  assert(
+    forced?.source === 'domain' && forced.shown && forced.verdict === false,
+    'Domain rule did not block immediately',
+  )
+  assert(
+    domainSession.activity.length === 1 && domainSession.activity[0].outcome === 'blocked',
+    'Domain session log',
+  )
+  const live = openPopup()
+  const firstBlock = await until('Missing domain in popup', () =>
+    live.contentDocument?.querySelector('#activity-list li summary'),
+  )
+  assert(
+    firstBlock.innerText.includes('Blocked') && firstBlock.innerText.includes('127.0.0.1'),
+    'Incorrect popup row',
+  )
+  firstBlock.click()
+  assert(firstBlock.parentElement.innerText.includes('Block first'), 'Missing decision source')
+  // Exercise an actual foreground navigation with no popup polling the worker.
+  const navigationStart = Date.now()
+  await chrome.tabs.update(domainTab.id, { url: base + '/another-lecture' })
+  await until('Domain navigation did not show a prompt', async () => {
+    const tab = await chrome.tabs.get(domainTab.id)
+    if (tab.status !== 'complete' || tab.url !== base + '/another-lecture') return false
+    const [probe] = await chrome.scripting.executeScript({
+      target: { tabId: domainTab.id },
+      func: () => document.documentElement.lastElementChild.tagName === 'DIV',
+    })
+    return probe.result
+  })
+  report.domainNavigationMs = Date.now() - navigationStart
+  const nextBlock = await current()
+  assert(
+    nextBlock.shown && nextBlock.source === 'domain' && nextBlock.key !== forced.key,
+    'New document not blocked',
+  )
+  await chrome.scripting.executeScript({
+    target: { tabId: domainTab.id },
+    func: () => {
+      document.title = 'Unread messages (4)'
+    },
+  })
+  assert((await current()).token === nextBlock.token, 'Title triggered a check for a domain rule')
+  await choose('keep', nextBlock.token)
+  await until('Popup did not update on Keep visiting', () =>
+    live.contentDocument.body.innerText.includes('Keep visiting'),
+  )
+  for (let i = 0; i < 4; i++) {
+    await chrome.scripting.executeScript({
+      target: { tabId: domainTab.id },
+      func: (i) => {
+        history.pushState({}, '', '/domain-next-' + i)
+        document.title = 'New title ' + i
+      },
+      args: [i],
+    })
+    await until(
+      'Missing domain navigation',
+      async () => (await ask('get')).active.activity.length === i + 3,
+    )
+  }
+  await until(
+    'Missing activity list',
+    () => live.contentDocument.querySelectorAll('#activity-list li').length === 6,
+  )
+  report.popupHeight = live.contentDocument.body.scrollHeight
+  assert(report.popupHeight <= 600, 'Activity popup overflow')
+  assert(
+    (await newest()).reason === 'pass' && (await newest()).source === 'domain',
+    'Site pass on a blocked domain',
+  )
+  await ask('blockDomain', { host: '127.0.0.1', remove: true })
+  await until('Removing a rule did not recheck the page', async () =>
+    ['labels', 'nano'].includes((await current()).source),
+  )
+  const recap = (await ask('finish')).recap
+  assert(recap.activity.length >= 5, 'Lost session log')
+  await until('Activity recap missing', () =>
+    live.contentDocument.querySelector('.recap #activity-list'),
+  )
+  assert(live.contentDocument.body.scrollHeight <= 600, 'Recap popup overflow')
+  const cleared = await ask('clearActivity')
+  assert(
+    !cleared.recap.activity.length && cleared.labels['127.0.0.1'] === 'Study',
+    'Log not separate from report',
+  )
+  live.remove()
+  report.domainAndActivity = true
+  // Let Chrome size the real toolbar popup, with no iframe setting its width.
+  await chrome.action.openPopup()
+  const actionView = await until('No action popup', () =>
+    chrome.extension.getViews({ type: 'popup' }).find((view) => view.document.querySelector('.recap')),
+  )
+  const viewDoc = actionView.document
+  await viewDoc.fonts.ready
+  await until('Unexpected toolbar popup size', () => {
+    report.actionWidth = actionView.innerWidth
+    report.actionHeight = actionView.innerHeight
+    return (
+      report.actionWidth === 400 &&
+      report.actionHeight >= Math.floor(viewDoc.body.getBoundingClientRect().height)
+    )
+  })
+  assert(viewDoc.documentElement.scrollWidth === 400, 'Unexpected horizontal scrolling')
+  const columns = [...viewDoc.querySelectorAll('.totals span')].map((el) => el.getBoundingClientRect())
+  assert(
+    columns.length === 3 &&
+      columns[1].left - columns[0].right > 12 &&
+      columns[2].left - columns[1].right > 12,
+    'Recap labels are crowded',
+  )
+  const buttonText = viewDoc.createRange()
+  buttonText.selectNodeContents(viewDoc.querySelector('[data-act=new]').firstChild)
+  assert(buttonText.getClientRects().length === 1, 'Wrapped the new session button')
+  if (report.history) {
+    viewDoc.querySelector('[data-act=report]').click()
+    const picker = await until('Missing category picker', () =>
+      viewDoc.querySelector('.site-picker select'),
+    )
+    picker.value = 'Entertainment'
+    picker.dispatchEvent(new actionView.Event('change', { bubbles: true }))
+    const selected = await until('Category did not change', () =>
+      viewDoc.querySelector('.site-picker[data-kind=Entertainment] select'),
+    )
+    const arrow = selected.nextElementSibling
+    const pickerRect = selected.getBoundingClientRect()
+    const arrowRect = arrow.getBoundingClientRect()
+    const style = actionView.getComputedStyle(selected)
+    report.arrowInset = pickerRect.right - arrow.querySelector('path').getBoundingClientRect().right
+    const context = viewDoc.createElement('canvas').getContext('2d')
+    context.font = [style.fontWeight, style.fontSize, style.fontFamily].join(' ')
+    const labelEnd =
+      pickerRect.left + parseFloat(style.paddingLeft) + context.measureText(selected.value).width
+    assert(report.arrowInset >= 10 && report.arrowInset <= 16, 'Picker arrow inset changed')
+    assert(arrowRect.left - labelEnd >= 8, 'Insufficient room for the picker label')
+    assert(
+      viewDoc.elementFromPoint(arrowRect.x + 8, arrowRect.y + 8) === selected,
+      'Arrow blocks the native picker',
+    )
+    assert(actionView.innerWidth === 400, 'Report width changed')
+  }
+  actionView.close()
   report.status = 'PASS'
 } catch (e) {
   report.error = e.message

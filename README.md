@@ -13,6 +13,18 @@ Choose a task and how much time you want to spend on it. If a browser tab takes 
 
 To turn on title checks, open **Settings → Model setup & accuracy test**. Chrome may need to download Gemini Nano. Start the download on the device you’ll use, then run **Test Gemini Nano**. If it’s unavailable, zeroin uses site labels. A generic YouTube page stays open by default.
 
+If you already loaded this folder, click **Reload** on the zeroin card in `chrome://extensions` to pick up version 1.2.1.
+
+## Check what zeroin is doing
+
+During a session, **Activity log** shows the most recent tab, page or video first. Each row shows the site and decision. Click the row to see how zeroin decided. A skipped check shows its reason right away. The log holds up to 100 entries and stays with the session recap. **Clear** removes those entries without changing the timer or site report.
+
+In **Settings → Block first**, add a domain or paste a web address. Only the domain is saved. Facebook and Messenger start on the list. When you visit a listed site or one of its subdomains, zeroin shows the reminder without waiting for a title or asking Gemini to classify the page. Removing a domain restores the usual title and site-label checks. A site marked Entertainment can still trigger a reminder if the title check is inconclusive.
+
+| During focus | Edit domains | Domain reminder |
+| --- | --- | --- |
+| ![Newest decisions first](docs/activity.jpg) | ![Block first settings](docs/block-first.jpg) | ![Facebook reminder](docs/block-domain.jpg) |
+
 ## How time adds up
 
 If you focus for 10 minutes, drift for 3 and then focus for another 15, you finish a 25-minute goal in 28 minutes. A red **!** on the toolbar means the countdown has stopped. A manual pause freezes both totals. Time outside Chrome counts toward your goal because the extension can’t see what you’re doing there.
@@ -32,7 +44,7 @@ Open the popup with Alt+Shift+F or Control+Shift+F on macOS when available. Assi
 
 ## Try the demo
 
-Open `dist/zeroin-demo.html` after building, or use the local preview. Enter “homework math” and choose **1 min**. Switch from **Calculus lecture** to **Funny Short**. Choose **Keep visiting** and try **Next Short**, then return to the lecture. You can also try a different task such as drafting a project proposal.
+Open `dist/zeroin-demo.html` after building, or use the local preview. Enter “homework math” and choose **1 min**. Switch from **Calculus lecture** to **Funny Short**. Choose **Keep visiting** and try **Next Short**, then return to the lecture. Try **Facebook** and **Messenger** to see domain checks. **New tab** shows a skipped check. Open a row in the activity log to see the source.
 
 The standalone demo uses sample visits and scripted tab decisions. It doesn’t access Chrome history or close real tabs. To test the installed extension with Gemini Nano, open [a calculus lecture](https://www.youtube.com/watch?v=WUvTyaaNkzM) and [a funny animal video](https://www.youtube.com/watch?v=30cHKnzZtOk) in separate tabs.
 

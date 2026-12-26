@@ -20,12 +20,13 @@ A 25-minute goal takes 28 minutes to finish if you spend three minutes off task.
 
 | What happens | What zeroin does |
 | --- | --- |
+| The active domain is in **Block first** | Skip title classification and show the reminder immediately unless this page has a correction or this tab has a valid pass for the site. |
 | A tab helps with the task | Keep counting down. Show the minutes left on the toolbar icon. |
 | A tab looks unrelated | Pause the countdown, start counting drifted time and show a red exclamation mark. Blur the page, pause its media and ask whether you want to stay. |
 | You choose **Close tab** | Close that tab and check the tab that comes into view. If you just closed the last tab in a window, leave a new tab open. |
 | You choose **Keep visiting** | Hide the reminder for five minutes on that site in that tab. Scrolling to another Short won’t bring it back early. Time on unrelated pages still counts as drifted. |
 | You return to a useful page | Resume the countdown immediately after the check, even during a five-minute pass. |
-| You choose **This is on task** | Correct the current interval and remember the page and title for this session. |
+| You choose **This is on task** | Correct the current interval. Remember the page for a domain rule, or the page and title for a title check, until the session ends. |
 | The five minutes run out | Ask again if you’re still on an unrelated page. |
 | You reach the goal or stop early | Open the results in a tab. Show focused and drifted time, using seconds for short intervals. Offer another session. |
 
@@ -44,17 +45,19 @@ The popup displays the time left. Chrome alarms handle the deadline, toolbar bad
 1. **Check the model.** Let the user start the download and see its progress. Use an offscreen extension document for the Prompt API. Confirm the model can start a fresh session on the demo laptop.
 2. **Run the clock.** Start a one-minute session. Close the popup, reopen it and confirm the countdown stayed accurate. Pause and resume once.
 3. **Add the reminder.** Watch the active tab in the focused window. Handle page changes inside a site, including YouTube’s player. Use one keyboard-accessible dialog, leave full screen and pause any media that starts while the dialog is open. If Chrome prevents the prompt from appearing, let the timer run.
-4. **Check each title.** Warm up Gemini Nano at the start. Check the active page again after each answer. Discard the answer if the tab, URL or title changed in the meantime.
+4. **Check the domain first.** Apply the editable list to exact domains and their subdomains. Start with Facebook and Messenger. On other pages, use Gemini Nano when available. Discard stale answers when tabs, pages, titles or rules change.
 5. **Finish the session.** Save the totals, clear the badge and remove any prompt. Verify that reaching the goal and stopping early give different results.
 6. **Add the optional features.** Prepare a short reminder when the session starts so it never delays the buttons. Offer the 30-day site report on first use. After that, run it only when someone opens or refreshes it.
 
 The report asks for Chrome history permission. Rank websites by number of visits in the last 30 days, including visits outside a focus session. Let people edit the labels and filter for Entertainment. A person who skips the report can still use the timer.
 
+Under the timer, show the latest checks in **Activity log**. Update a single row when a person keeps visiting or corrects a decision. Show the reason for a skipped page. Keep up to 100 rows with the recap and offer a separate Clear button. No history permission is necessary.
+
 ## 5. Handle uncertainty
 
-After a page changes, give the title 1.5 seconds to settle. Remove leading notification counts such as `(3)`. Give Gemini Nano up to three seconds to decide. Aim to show the reminder within five seconds. Measure that delay on the demo laptop.
+On pages outside **Block first**, give the title 250 ms (up to 600 ms during repeated updates) to settle after navigation. Remove leading notification counts such as `(3)`. Give Gemini Nano up to three seconds to decide. Aim to show the reminder within five seconds. Measure that delay on the demo laptop.
 
-Use English tasks and page titles for the demo. Send only the task, site and title to the on-device model. Use a fresh copy of the model session for each check. A Python tutorial can help with a programming assignment. A video of a python in a backyard probably won’t.
+Use English tasks and page titles for the demo. Send the task, site, title and available YouTube video metadata to the on-device model. Use a fresh copy of the model session for each check. A Python tutorial can help with a programming assignment. A video of a python in a backyard probably won’t.
 
 - `on_task` keeps the timer running.
 - `off_task` pauses it.

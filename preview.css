@@ -34,3 +34,32 @@
   background: #ffe4ec;
   color: #921e4d;
 }
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.choices button {
+  padding-inline: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  min-height: 34px;
+}
+@media (min-width: 970px) {
+  .window {
+    position: relative;
+  }
+  #sim {
+    position: absolute;
+    width: 209px;
+    left: calc(100% + 25px);
+    top: 50%;
+    transform: translateY(-50%);
+    margin: 0;
+  }
+  .choices {
+    grid-template-columns: 1fr;
+  }
+  .choices button {
+    font-size: 13px;
+  }
+}

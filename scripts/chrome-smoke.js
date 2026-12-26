@@ -87,6 +87,8 @@ const child = spawn(
   executable,
   [
     '--headless=new',
+    // The headless default screen is 800x600 and caps toolbar popups at 498px high.
+    '--screen-info={1440x950}',
     '--use-mock-keychain',
     '--disable-background-timer-throttling',
     '--no-first-run',
