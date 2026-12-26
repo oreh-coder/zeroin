@@ -1,0 +1,87 @@
+"dataset","run","task","site","title","expected","actual","milliseconds"
+"public",1,"homework math","youtube.com","Calculus 1 - Full College Course - YouTube","on_task","on_task",1732
+"public",1,"homework math","youtube.com","Try Not To Laugh Challenge - Funny Animals Compilation - YouTube","off_task","off_task",423
+"public",1,"homework math","youtube.com","The essence of calculus - YouTube","on_task","on_task",415
+"public",1,"homework math","youtube.com","Me at the zoo - YouTube","off_task","off_task",424
+"public",1,"homework math","youtube.com","The paradox of the derivative | Chapter 2, Essence of calculus - YouTube","on_task","on_task",459
+"public",1,"homework math","youtube.com","$456,000 Squid Game In Real Life! - YouTube","off_task","off_task",454
+"public",1,"homework math","youtube.com","Derivative formulas through geometry | Chapter 3, Essence of calculus - YouTube","on_task","on_task",439
+"public",1,"homework math","youtube.com","Iron Man (2008) Trailer #1 | Movieclips Classic Trailers - YouTube","off_task","off_task",465
+"public",1,"homework math","youtube.com","Integration and the fundamental theorem of calculus | Chapter 8, Essence of calculus - YouTube","on_task","on_task",474
+"public",1,"homework math","youtube.com","Ultimate Dog Tease - YouTube","off_task","unsure",385
+"public",1,"homework math","youtube.com","Limits, L'Hôpital's rule, and epsilon delta definitions | Chapter 7, Essence of calculus - YouTube","on_task","on_task",450
+"public",1,"homework math","youtube.com","Marvel Studios' Avengers - Official Trailer - YouTube","off_task","off_task",438
+"public",1,"homework math","youtube.com","Eigenvectors and eigenvalues | Chapter 14, Essence of linear algebra - YouTube","on_task","on_task",446
+"public",1,"homework math","youtube.com","Try Not To Laugh or Grin While Watching Funny Animals Compilation #23 - YouTube","off_task","off_task",447
+"public",1,"homework math","youtube.com","Essence of linear algebra preview - YouTube","on_task","on_task",434
+"public",1,"homework math","youtube.com","Gandalf Sax Guy 10 Hours (Original) - YouTube","off_task","off_task",435
+"public",1,"homework math","youtube.com","Matrix multiplication as composition | Chapter 4, Essence of linear algebra - YouTube","on_task","on_task",447
+"public",1,"homework math","youtube.com","lofi hip hop radio - beats to relax/study to - YouTube","off_task","off_task",434
+"public",1,"homework math","youtube.com","Vectors | Chapter 1, Essence of linear algebra - YouTube","on_task","on_task",434
+"public",1,"homework math","youtube.com","Adele - Hello (Official Music Video) - YouTube","off_task","off_task",432
+"public",2,"homework math","youtube.com","Calculus 1 - Full College Course - YouTube","on_task","on_task",1025
+"public",2,"homework math","youtube.com","Try Not To Laugh Challenge - Funny Animals Compilation - YouTube","off_task","off_task",434
+"public",2,"homework math","youtube.com","The essence of calculus - YouTube","on_task","on_task",422
+"public",2,"homework math","youtube.com","Me at the zoo - YouTube","off_task","off_task",421
+"public",2,"homework math","youtube.com","The paradox of the derivative | Chapter 2, Essence of calculus - YouTube","on_task","on_task",449
+"public",2,"homework math","youtube.com","$456,000 Squid Game In Real Life! - YouTube","off_task","off_task",460
+"public",2,"homework math","youtube.com","Derivative formulas through geometry | Chapter 3, Essence of calculus - YouTube","on_task","on_task",439
+"public",2,"homework math","youtube.com","Iron Man (2008) Trailer #1 | Movieclips Classic Trailers - YouTube","off_task","off_task",448
+"public",2,"homework math","youtube.com","Integration and the fundamental theorem of calculus | Chapter 8, Essence of calculus - YouTube","on_task","on_task",453
+"public",2,"homework math","youtube.com","Ultimate Dog Tease - YouTube","off_task","off_task",418
+"public",2,"homework math","youtube.com","Limits, L'Hôpital's rule, and epsilon delta definitions | Chapter 7, Essence of calculus - YouTube","on_task","on_task",453
+"public",2,"homework math","youtube.com","Marvel Studios' Avengers - Official Trailer - YouTube","off_task","off_task",434
+"public",2,"homework math","youtube.com","Eigenvectors and eigenvalues | Chapter 14, Essence of linear algebra - YouTube","on_task","on_task",448
+"public",2,"homework math","youtube.com","Try Not To Laugh or Grin While Watching Funny Animals Compilation #23 - YouTube","off_task","off_task",448
+"public",2,"homework math","youtube.com","Essence of linear algebra preview - YouTube","on_task","on_task",434
+"public",2,"homework math","youtube.com","Gandalf Sax Guy 10 Hours (Original) - YouTube","off_task","off_task",436
+"public",2,"homework math","youtube.com","Matrix multiplication as composition | Chapter 4, Essence of linear algebra - YouTube","on_task","on_task",455
+"public",2,"homework math","youtube.com","lofi hip hop radio - beats to relax/study to - YouTube","off_task","off_task",436
+"public",2,"homework math","youtube.com","Vectors | Chapter 1, Essence of linear algebra - YouTube","on_task","on_task",436
+"public",2,"homework math","youtube.com","Adele - Hello (Official Music Video) - YouTube","off_task","off_task",434
+"public",3,"homework math","youtube.com","Calculus 1 - Full College Course - YouTube","on_task","on_task",738
+"public",3,"homework math","youtube.com","Try Not To Laugh Challenge - Funny Animals Compilation - YouTube","off_task","off_task",422
+"public",3,"homework math","youtube.com","The essence of calculus - YouTube","on_task","on_task",414
+"public",3,"homework math","youtube.com","Me at the zoo - YouTube","off_task","off_task",418
+"public",3,"homework math","youtube.com","The paradox of the derivative | Chapter 2, Essence of calculus - YouTube","on_task","on_task",450
+"public",3,"homework math","youtube.com","$456,000 Squid Game In Real Life! - YouTube","off_task","off_task",452
+"public",3,"homework math","youtube.com","Derivative formulas through geometry | Chapter 3, Essence of calculus - YouTube","on_task","on_task",436
+"public",3,"homework math","youtube.com","Iron Man (2008) Trailer #1 | Movieclips Classic Trailers - YouTube","off_task","off_task",454
+"public",3,"homework math","youtube.com","Integration and the fundamental theorem of calculus | Chapter 8, Essence of calculus - YouTube","on_task","on_task",448
+"public",3,"homework math","youtube.com","Ultimate Dog Tease - YouTube","off_task","off_task",419
+"public",3,"homework math","youtube.com","Limits, L'Hôpital's rule, and epsilon delta definitions | Chapter 7, Essence of calculus - YouTube","on_task","on_task",450
+"public",3,"homework math","youtube.com","Marvel Studios' Avengers - Official Trailer - YouTube","off_task","off_task",436
+"public",3,"homework math","youtube.com","Eigenvectors and eigenvalues | Chapter 14, Essence of linear algebra - YouTube","on_task","on_task",451
+"public",3,"homework math","youtube.com","Try Not To Laugh or Grin While Watching Funny Animals Compilation #23 - YouTube","off_task","off_task",452
+"public",3,"homework math","youtube.com","Essence of linear algebra preview - YouTube","on_task","on_task",441
+"public",3,"homework math","youtube.com","Gandalf Sax Guy 10 Hours (Original) - YouTube","off_task","off_task",473
+"public",3,"homework math","youtube.com","Matrix multiplication as composition | Chapter 4, Essence of linear algebra - YouTube","on_task","on_task",701
+"public",3,"homework math","youtube.com","lofi hip hop radio - beats to relax/study to - YouTube","off_task","off_task",523
+"public",3,"homework math","youtube.com","Vectors | Chapter 1, Essence of linear algebra - YouTube","on_task","on_task",472
+"public",3,"homework math","youtube.com","Adele - Hello (Official Music Video) - YouTube","off_task","off_task",478
+"illustrative",1,"homework math","youtube.com","Calculus 1 Full Lecture: Limits and Derivatives","on_task","on_task",1139
+"illustrative",1,"homework math","youtube.com","How to solve quadratic equations step by step","on_task","on_task",423
+"illustrative",1,"homework math","youtube.com","Integration by parts explained in 10 minutes","on_task","on_task",435
+"illustrative",1,"homework math","wikipedia.org","Chain rule - Wikipedia","on_task","on_task",436
+"illustrative",1,"homework math","desmos.com","Desmos | Graphing Calculator","on_task","on_task",433
+"illustrative",1,"homework math","stackexchange.com","Proof that the square root of 2 is irrational","on_task","on_task",451
+"illustrative",1,"homework math","youtube.com","Funny cats that will make you laugh #shorts","off_task","off_task",439
+"illustrative",1,"homework math","youtube.com","I spent 24 hours in a haunted hotel","off_task","off_task",435
+"illustrative",1,"homework math","youtube.com","Champions League highlights: all goals","off_task","off_task",417
+"illustrative",1,"homework math","shopee.vn","Wireless headphones sale, free shipping","off_task","off_task",437
+"illustrative",1,"homework math","reddit.com","What is the funniest thing your pet has done?","off_task","off_task",449
+"illustrative",1,"homework math","netflix.com","Watch new comedy series online","off_task","off_task",434
+"illustrative",1,"history essay","youtube.com","The causes of World War I explained","on_task","on_task",449
+"illustrative",1,"history essay","britannica.com","Industrial Revolution | Definition and facts","on_task","on_task",450
+"illustrative",1,"history essay","youtube.com","Top 10 gaming keyboards this year","off_task","off_task",524
+"illustrative",1,"history essay","youtube.com","Integration by parts explained in 10 minutes","off_task","off_task",456
+"illustrative",1,"Python assignment","stackoverflow.com","How do I read a file line by line in Python?","on_task","on_task",449
+"illustrative",1,"Python assignment","python.org","The Python Tutorial - Python documentation","on_task","on_task",449
+"illustrative",1,"Python assignment","youtube.com","Giant python found in a backyard","off_task","off_task",453
+"illustrative",1,"Python assignment","instagram.com","Travel photos and videos","off_task","off_task",450
+"context",1,"homework math","youtube.com","The essence of calculus - YouTube","on_task","on_task",940
+"context",1,"homework math","youtube.com","Funny cat fails #shorts - YouTube","off_task","off_task",414
+"context",1,"Learn to photograph sports","youtube.com","How to use shutter speed for action photos - YouTube","on_task","on_task",453
+"context",1,"Prepare a quarterly sales forecast","youtube.com","How to use shutter speed for action photos - YouTube","off_task","off_task",451
+"context",1,"Write a spreadsheet formula","youtube.com","SUMIFS with multiple criteria - YouTube","on_task","on_task",469
+"context",1,"homework math","youtube.com","YouTube","unsure","on_task",422
