@@ -4,6 +4,25 @@ Choose a task and how much time you want to spend on it. If a browser tab takes 
 
 ![The zeroin focus timer and pixel-art sunset](docs/zeroin-preview.jpg)
 
+## Gemini Nano benchmark
+
+Gemini Nano classified **192 of 200 checks correctly (96%)**. We ran the same 100 labeled cases twice across 62 tasks and 20 domains. In 30 pairs, the same title was relevant to one task and unrelated to another. Gemini got both decisions right in 29 pairs on each run.
+
+| Metric | Run 1 | Run 2 | Combined |
+| --- | ---: | ---: | ---: |
+| Correct decisions | 93/100 | 99/100 | 192/200 |
+| Median response | 474 ms | 461 ms | 464 ms |
+| 95th percentile | 2,136 ms | 502 ms | 536 ms |
+| Timeouts | 5 | 0 | 5 |
+
+The first five checks exceeded the three-second limit. We counted them as misses, along with one unsure answer and two incorrect decisions. Both runs mistook “Python eats an alligator” for help with Python programming.
+
+Each completed check added **70.94 tokens** on average to a 120-token starting context. Chrome reported usage for 195 completed calls. Timings cover the classifier call only. Opening a tab and displaying the reminder take additional time.
+
+We tested on a MacBook Pro with an Apple M3 Pro (12 CPU cores, 18 GPU cores), 18 GB of unified memory, macOS 27.0 and Chrome 159.0.8154.113.
+
+[Full results and reproduction steps](docs/nano-benchmark.md) · [All 200 checks (CSV)](docs/nano-100.csv)
+
 ## Install in Chrome
 
 1. In desktop Chrome 138 or later, open `chrome://extensions` and enable **Developer mode**.

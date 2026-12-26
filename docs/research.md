@@ -1,5 +1,7 @@
 # Product research and verification
 
+[Gemini Nano benchmark, 100 cases on an M3 Pro](nano-benchmark.md)
+
 ## What problem does a title check solve?
 
 Rosen, Carrier and Cheever observed 263 participants at home for 15 minutes. Their average uninterrupted time on task was below six minutes. The study included middle school, high school and university students. It supports investigating frequent switches, but it cannot establish a college-only baseline, a five-second threshold, or the effectiveness of this extension. [Original study](https://doi.org/10.1016/j.chb.2012.12.001)
