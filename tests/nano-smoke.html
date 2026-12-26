@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>zeroin — Live model checks</title>
+    <link rel="stylesheet" href="../extension/style.css" />
+    <link rel="stylesheet" href="../extension/lab.css" />
+    <link rel="icon" href="../extension/assets/zero32.png" />
+  </head>
+  <body>
+    <main>
+      <div class="brand"><img src="../extension/assets/zero48.png" alt="" /> zeroin</div>
+      <div class="scenery small"></div>
+      <h1>Live model checks</h1>
+      <p class="lead">
+        Check how the same title fits different tasks. Each row calls Gemini Nano directly with a
+        three-second limit. These examples are separate from the 20-title benchmark.
+      </p>
+      <button id="run" class="primary" disabled>Run checks</button>
+      <p class="pocket" role="status" id="status">Checking model availability…</p>
+      <p id="nudge"></p>
+      <table>
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Page title</th>
+            <th>Expected</th>
+            <th>Actual</th>
+            <th>Latency</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p class="lead">
+        This checks the classifier and reminder text. It does not access tabs or browsing history.
+        <a href="../extension/lab.html">Open model setup and benchmark</a>
+      </p>
+    </main>
+    <script type="module">
+      import { availability, classify, nudge, warm, release } from '../extension/lib/model.js'
+      const run = document.getElementById('run')
+      const status = document.getElementById('status')
+      const reminder = document.getElementById('nudge')
+      const rows = document.querySelector('tbody')
+      const photo = 'How to use shutter speed for action photos - YouTube'
+      const task = 'homework math'
+      const examples = [
+        [task, 'The essence of calculus - YouTube', 'on_task'],
+        [task, 'Funny cat fails #shorts - YouTube', 'off_task'],
+        ['Learn to photograph sports', photo, 'on_task'],
+        ['Prepare a quarterly sales forecast', photo, 'off_task'],
+        ['Write a spreadsheet formula', 'SUMIFS with multiple criteria - YouTube', 'on_task'],
+        [task, 'YouTube', 'unsure'],
+      ]
+      const name = (v) => (v === true ? 'on_task' : v === false ? 'off_task' : 'unsure')
+      const ms = (t) => Math.round(performance.now() - t) + ' ms'
+      const ready = await availability()
+      status.textContent = ready === 'available' ? 'Gemini Nano is ready.' : 'Model status · ' + ready
+      run.disabled = ready !== 'available'
+      run.onclick = async () => {
+        run.disabled = true
+        rows.replaceChildren()
+        reminder.textContent = ''
+        status.textContent = 'Starting Gemini Nano…'
+        const start = performance.now()
+        // As in the real session, reminder generation and model warmup start together.
+        const line = nudge(task, AbortSignal.timeout(5500)).then(
+          (text) => {
+            reminder.textContent =
+              (text ? 'Generated reminder · ' + text : 'No usable reminder') + ' (' + ms(start) + ')'
+          },
+          (err) => {
+            reminder.textContent = 'Reminder error · ' + err.name
+          },
+        )
+        try {
+          await warm()
+          const startup = ms(start)
+          let hits = 0
+          for (const [task, title, expected] of examples) {
+            status.textContent = 'Checking title ' + (rows.rows.length + 1) + ' of ' + examples.length
+            const begin = performance.now()
+            let actual
+            try {
+              actual = name(await classify({ task, site: 'youtube.com', title }))
+            } catch (err) {
+              actual = err.name + ' · ' + err.message
+            }
+            const row = rows.insertRow()
+            for (const text of [task, title, expected, actual, ms(begin)])
+              row.insertCell().textContent = text
+            row.className = actual === expected ? 'good' : 'bad'
+            if (actual === expected) hits++
+          }
+          await line
+          status.textContent =
+            'Gemini Nano · ' + hits + ' / ' + examples.length + ' matched · Warmup ' + startup
+        } catch (err) {
+          status.textContent = err.name + ' · ' + err.message
+        } finally {
+          release()
+          run.disabled = false
+        }
+      }
+    </script>
+  </body>
+</html>

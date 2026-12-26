@@ -1,0 +1,195 @@
+import { analyzeHistory } from './lib/history.js'
+import { deadline, remaining } from './lib/state.js'
+import { availability } from './lib/model.js'
+const report = {}
+const delay = (ms) => new Promise((r) => setTimeout(r, ms))
+const ask = async (action, params = {}) => {
+  const { error, state } = await chrome.runtime.sendMessage({ action, ...params })
+  if (error) throw new Error(error)
+  return state
+}
+async function until(label, check) {
+  for (let i = 0; i < 75; i++) {
+    const value = await check()
+    if (value) return value
+    await delay(60)
+  }
+  throw new Error(label)
+}
+const assert = (ok, msg) => {
+  if (!ok) throw new Error(msg)
+}
+try {
+  report.model = mock ? 'stub' : 'native availability'
+  report.nano = await availability()
+  report.history = await chrome.permissions.contains({ permissions: ['history'] })
+  if (report.history) {
+    for (const url of ['/one', '/one', '/two']) await chrome.history.addUrl({ url: base + url })
+    await until('Unexpected Chrome history count', async () => {
+      const { rows } = await analyzeHistory(chrome.history, new AbortController().signal)
+      report.localVisits = rows.find((row) => row.host === '127.0.0.1')?.visits
+      return report.localVisits === 3
+    })
+  }
+  const first = await ask('get')
+  assert(!first.seenReport, 'First load')
+  // Render the production popup twice inside this disposable extension.
+  const openPopup = () => {
+    const frame = document.createElement('iframe')
+    frame.width = 400
+    frame.height = 600
+    frame.src = 'popup.html'
+    document.body.append(frame)
+    return frame
+  }
+  const welcome = openPopup()
+  await until('No onboarding', () => welcome.contentDocument?.querySelector('[data-act=analyze]'))
+  assert(welcome.contentDocument.body.scrollHeight <= 600, 'Welcome overflow')
+  welcome.remove()
+  const popup = openPopup()
+  const button = await until('Report opened on second launch', () =>
+    popup.contentDocument?.querySelector('[data-act=report]'),
+  )
+  assert(popup.contentDocument.querySelector('#task'), 'No timer on second launch')
+  assert(popup.contentDocument.body.scrollHeight <= 600, 'Timer overflow')
+  report.firstRun = true
+  button.click()
+  if (report.history) {
+    const list = await until('Missing report', () => popup.contentDocument.querySelector('#list'))
+    assert(list.textContent.includes('3 visits'), 'Bad popup report')
+  } else
+    await until('No permission option', () => popup.contentDocument.querySelector('[data-act=analyze]'))
+  popup.remove()
+  const tab = await chrome.tabs.create({ url: base + '/lecture', active: true })
+  await until('Page did not load', async () => (await chrome.tabs.get(tab.id)).status === 'complete')
+  await ask('start', { task: 'homework math', minutes: 1 })
+  const current = async () => (await ask('get')).active.page
+  const good = await until('Lecture not checked', async () => {
+    const p = await current()
+    return p?.verdict === true && p
+  })
+  report.lecture = good.source
+  assert(!good.shown, 'Lecture was blocked')
+  report.engine = !!(await chrome.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'] })).length
+  assert(report.engine, 'Offscreen document not running')
+  if (!mock) {
+    await ask('setting', { name: 'ai', value: false })
+    await until('Fallback not ready', async () => (await current()).source === 'labels')
+  }
+  const begin = Date.now()
+  await chrome.scripting.executeScript({
+    target: { tabId: tab.id },
+    func: () => {
+      history.pushState({}, '', '/short')
+      document.title = 'Funny cat fails #shorts - YouTube'
+    },
+  })
+  if (!mock) await ask('label', { host: '127.0.0.1', label: 'Entertainment' })
+  // Let the service worker react to Chrome events without opening the popup.
+  await until('Prompt was not shown', async () => {
+    const [result] = await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      func: () =>
+        !!document.querySelector('body:has(p)') &&
+        document.documentElement.lastElementChild.tagName === 'DIV',
+    })
+    return result.result
+  })
+  report.promptMs = Date.now() - begin
+  const bad = await current()
+  assert(bad.shown && bad.verdict === false && report.promptMs < 5000, 'Short not blocked within 5s')
+  const choose = async (choice, token) => {
+    const [{ result }] = await chrome.scripting.executeScript({
+      target: { tabId: (await current()).tabId },
+      func: (choice, token) => chrome.runtime.sendMessage({ action: 'decide', choice, token }),
+      args: [choice, token],
+    })
+    assert(result.ok, 'Decision rejected: ' + result.error)
+  }
+  assert((await chrome.action.getBadgeText({})) === '!', 'Missing drift badge')
+  assert(!(await chrome.alarms.get('finish')), 'Finish alarm while drifting')
+  const frozen = remaining((await ask('get')).active)
+  await choose('keep', bad.token)
+  const pass = await chrome.alarms.get('pass')
+  assert(Math.abs(pass.scheduledTime - Date.now() - 300000) < 2000, 'Five minute alarm')
+  await chrome.scripting.executeScript({
+    target: { tabId: tab.id },
+    func: () => history.pushState({}, '', '/short2'),
+  })
+  const second = await until('Pass did not follow the next Short', async () => {
+    const p = await current()
+    return p.key !== bad.key && p.choice === 'keep' && !p.shown && p
+  })
+  assert(remaining((await ask('get')).active) === frozen, 'Countdown advanced on a detour')
+  report.snoozed = true
+  if (waitForPass) {
+    await delay(pass.scheduledTime - Date.now() + 700)
+    assert((await current()).shown, 'Reminder did not return after five minutes')
+    report.realPassExpired = true
+    await choose('keep', (await current()).token)
+  }
+  await ask('toggle')
+  assert((await ask('get')).active.paused, 'Manual pause failed')
+  await ask('toggle')
+  const other = await chrome.tabs.create({ url: base + '/second-tab', active: true })
+  await until('Second tab failed', async () => (await chrome.tabs.get(other.id)).status === 'complete')
+  await chrome.scripting.executeScript({
+    target: { tabId: other.id },
+    func: () => {
+      document.title = 'Funny pet video #shorts'
+    },
+  })
+  const p = await until('Pass leaked to a different tab', async () => {
+    const p = await current()
+    return p?.tabId === other.id && p.shown && p
+  })
+  await choose('correct', p.token)
+  assert((await current()).verdict === true, 'Correction failed')
+  await chrome.scripting.executeScript({
+    target: { tabId: other.id },
+    func: () => history.pushState({}, '', '/short3'),
+  })
+  const closePage = await until('Revisit not caught', async () => {
+    const p = await current()
+    return p.shown && p
+  })
+  try {
+    await choose('close', closePage.token)
+  } catch {
+    /* tab closes before reply */
+  }
+  await until(
+    'Tab still open',
+    async () => !(await chrome.tabs.query({})).some((t) => t.id === other.id),
+  )
+  const final = await ask('finish')
+  assert(final.recap.kept === (waitForPass ? 2 : 1) && final.recap.drifted > 0, 'Incorrect recap')
+  assert(final.seenReport, 'Report unexpectedly re-enabled')
+  report.decisions = ['keep', 'correct', 'close']
+  const results = () => chrome.tabs.query({ url: chrome.runtime.getURL('result.html') })
+  await until('Missing result tab', async () => (await results()).length === 1)
+  report.resultTab = true
+  report.visits = final.recap.visits
+  if (expiry) {
+    await ask('setting', { name: 'notify', value: false })
+    const state = await ask('start', { task: 'Test expiry', minutes: 1 })
+    const ended = new Promise((resolve) =>
+      chrome.storage.local.onChanged.addListener((changes) => {
+        if (changes.state?.newValue?.recap?.completed) resolve(Date.now())
+      }),
+    )
+    const time = await ended
+    report.alarmDelayMs = time - deadline(state.active)
+    await until('No result tab on expiry', async () => (await results()).length === 2)
+    assert(report.alarmDelayMs >= 0, 'Timer expired early')
+    await until(
+      'Offscreen engine left open',
+      async () => !(await chrome.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'] })).length,
+    )
+  }
+  report.status = 'PASS'
+} catch (e) {
+  report.error = e.message
+  report.stack = e.stack
+}
+await fetch(base + '/result', { method: 'POST', body: JSON.stringify(report) })
