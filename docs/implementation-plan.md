@@ -20,11 +20,12 @@ A 25-minute goal takes 28 minutes to finish if you spend three minutes off task.
 
 | What happens | What zeroin does |
 | --- | --- |
-| The active domain is in **Block first** | Skip title classification and show the reminder immediately unless this tab has a valid pass for the site. |
+| The active domain is in **Block first** | Skip title classification and show the reminder immediately unless the page has a correction or this tab has a valid pass for the site. |
 | A tab helps with the task | Keep counting down. Show the minutes left on the toolbar icon. |
 | A tab looks unrelated | Pause the countdown, start counting drifted time and show a red exclamation mark. Blur the page, pause its media and ask whether you want to stay. |
 | You choose **Close tab** | Close that tab and check the tab that comes into view. If you just closed the last tab in a window, leave a new tab open. |
 | You choose **Keep visiting** | Remember the site in this tab for the session. Show a dismissible four-second notice on subsequent off-task visits. Time on unrelated pages still counts as drifted. |
+| You choose **This is on task** | Correct the current interval. Remember the page for a domain rule, or the page and title for a title check, until the session ends. |
 | You return to a useful page | Resume the countdown immediately after the check. |
 | You open the same site in another tab | Show the full prompt if the page is off task. |
 | You reach the goal or stop early | Open the results in a tab. Show focused and drifted time, using seconds for short intervals. Offer another session. |
@@ -50,7 +51,7 @@ The popup displays the time left. Chrome alarms handle the deadline, toolbar bad
 
 The report asks for Chrome history permission. Rank websites by number of visits in the last 30 days, including visits outside a focus session. Let people edit the labels and filter for Entertainment. A person who skips the report can still use the timer.
 
-Under the timer, show the latest checks in **Activity log**. Update a single row when a person chooses Keep visiting. Show the reason for a skipped page. Keep up to 100 rows with the recap and offer a separate Clear button. No history permission is necessary.
+Under the timer, show the latest checks in **Activity log**. Update a single row when a person chooses Keep visiting or corrects a decision. Show the reason for a skipped page. Keep up to 100 rows with the recap and offer a separate Clear button. No history permission is necessary.
 
 ## 5. Handle uncertainty
 

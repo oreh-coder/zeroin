@@ -40,6 +40,7 @@ export async function showGate({ token, task, site, remainingMs, source, art, nu
     button{flex:1;border:1.5px solid #e2cbd2;background:transparent;font:inherit;letter-spacing:-.005em;
       font-weight:650;color:inherit;cursor:pointer;min-height:46px;border-radius:12px;padding:6px}
     .close{color:white;background:#bf2d65;border-color:#a22252}
+    .correct{border:0;font-size:13px;color:#941d4d;min-height:40px;margin-top:4px;text-decoration:underline;text-underline-offset:3px}
     button:hover{filter:brightness(.91);background-color:#ffe3ec}.close:hover{background:#a51e53}
     button:focus-visible{outline:3px solid #d63871;outline-offset:2px}
     @media(max-height:480px){img{display:none}}
@@ -77,6 +78,8 @@ export async function showGate({ token, task, site, remainingMs, source, art, nu
   const close = el('button', row, 'Close tab', 'close')
   const keep = el('button', row, 'Keep visiting')
   el('p', section, 'Keep visiting applies only to this tab. Your timer stays paused.', 'meta')
+  const correct = el('button', section, 'This is on task', 'correct')
+  correct.title = 'Resume the timer and count this page as focused for this session.'
   const previous = document.activeElement
   document.documentElement.append(host)
   try {
@@ -147,6 +150,7 @@ export async function showGate({ token, task, site, remainingMs, source, art, nu
   for (const [button, choice] of [
     [close, 'close'],
     [keep, 'keep'],
+    [correct, 'correct'],
   ]) {
     button.addEventListener('click', (e) => {
       if (e.isTrusted) handle(choice)

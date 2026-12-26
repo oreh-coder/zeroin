@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "zeroin — Focus timer",
   "description": "Choose a task and a focus goal. zeroin pauses the timer when a tab takes you off task. Checks run on your device.",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "minimum_chrome_version": "138",
   "icons": {
     "16": "assets/zero16.png",

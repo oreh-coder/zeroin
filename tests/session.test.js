@@ -101,7 +101,7 @@ test('discard stale results, stale close requests and paused checks', () => {
   assert.equal(check(state, false, 3000), false)
   assert.equal(state.active.counts.drifts, 0)
 })
-test('a removed correction action cannot turn a detour into focus', () => {
+test('correction reassigns the current interval and persists for this page and title only', () => {
   const state = start()
   visit(state, page(), 1000)
   check(state, true, 1000)
@@ -109,9 +109,13 @@ test('a removed correction action cannot turn a detour into focus', () => {
   visit(state, page('1', 'b'), 2000)
   check(state, false, 2000)
   assert.equal(state.active.counts.visits, 1)
-  assert.equal(choose(state, 'correct', 4000), false)
-  assert.ok(choose(state, 'keep', 4000))
-  assert.equal(state.active.mode, 'drift')
+  assert.ok(choose(state, 'correct', 4000))
+  assert.equal(choose(state, 'keep', 4000), false)
+  visit(state, null, 4500)
+  assert.equal(visit(state, page('1', 'b'), 5000), false)
+  assert.equal(state.active.page.source, 'user')
+  command(state, { action: 'finish' }, 6000)
+  assert.deepEqual([state.recap.focused, state.recap.drifted, state.recap.drifts], [5000, 0, 0])
 })
 test('Keep visiting stays in one tab for the session', () => {
   const state = start()
@@ -191,8 +195,7 @@ test('switching Gemini off clears model decisions but remembers a manual correct
   const state = start()
   visit(state, page('A'), 1000)
   check(state, false, 1100)
-  // Simulate a saved correction from an earlier version.
-  state.active.verdicts['A|a'] = { verdict: true, source: 'user' }
+  choose(state, 'correct', 1200)
   visit(state, page('B'), 1300)
   check(state, true, 1400)
   command(state, { action: 'setting', name: 'ai', value: false }, 1500)

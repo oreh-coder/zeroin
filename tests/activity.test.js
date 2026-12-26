@@ -129,6 +129,24 @@ test('a newly added rule wins over a pending title verdict, removal restores tit
   assert.equal(s.activity[0].outcome, 'allowed')
 })
 
+test('correcting a YouTube lecture resumes focus without allowing the next video', async () => {
+  const state = start()
+  const s = state.active
+  const video = (id) => check(state, page('www.youtube.com', '/watch?v=' + id))
+  visit(state, await video('lecture'), 1200)
+  gateShown(s)
+  assert.ok(decide(state, s.page.token, 'correct', 1800))
+  assert.equal(s.mode, 'focus')
+  assert.equal(s.activity[0].outcome, 'corrected')
+  assert.equal(s.counts.drifts, 0)
+  visit(state, await video('game'), 2100)
+  gateShown(s)
+  assert.equal(s.activity[0].outcome, 'blocked')
+  visit(state, await video('lecture'), 2500)
+  assert.equal(s.page.source, 'user')
+  assert.equal(s.mode, 'focus')
+})
+
 test('YouTube passes follow video changes only in the original tab', async () => {
   const state = start()
   const s = state.active

@@ -1,6 +1,6 @@
 # zeroin
 
-Choose a task and how much time you want to spend on it. If a browser tab takes you off task, zeroin pauses the countdown. You can close the tab or keep browsing with the timer paused.
+Choose a task and how much time you want to spend on it. If a browser tab takes you off task, zeroin pauses the countdown. You can close the tab or keep browsing with the timer paused. If zeroin interrupts a lecture you need, click **This is on task** to resume the countdown.
 
 [Download zeroin for Chrome](https://github.com/oreh-coder/zeroin/releases/latest/download/zeroin.zip) · [Installation guide](#install-in-chrome)
 
@@ -38,7 +38,7 @@ Use desktop Chrome 138 or later.
 
 To update, replace the files in the folder you loaded, then click **Reload** on the zeroin card in `chrome://extensions`. Check the version number on the card.
 
-To turn on title checks, open **Settings → Model setup & accuracy test**. Chrome may need to download Gemini Nano. Start the download on the device you’ll use, then run **Test Gemini Nano**. If it’s unavailable, zeroin uses site labels. YouTube follows the same rules as other sites.
+To turn on title checks, open **Settings → Model setup & accuracy test**. Chrome may need to download Gemini Nano. Start the download on the device you’ll use, then run **Test Gemini Nano**. If it’s unavailable, zeroin uses site labels. For video title checks, remove YouTube from **Settings → Block first**.
 
 ## Check what zeroin is doing
 
@@ -60,6 +60,7 @@ If you focus for 10 minutes, drift for 3 and then focus for another 15, you fini
 
 - **Close tab** closes the current page and checks the tab you return to.
 - **Keep visiting** or Escape remembers this site in the current tab until you close the tab or end the session. Returning to an off-task page shows a small notice. Click Dismiss or wait four seconds. Opening the same site in a new tab brings back the full prompt if the page is off task. The countdown stays paused on unrelated pages. A relevant page resumes it.
+- **This is on task** resumes the timer and counts the mistaken pause as focused time. For the rest of the session, zeroin remembers that page. If you switch to another video, zeroin checks it separately.
 - **End** opens a [results tab](docs/results.jpg). Finish a session or stop early to see focused and drifted time.
 
 The chart button opens the 30-day report. It ranks sites by visit frequency, including visits outside focus sessions. Edit a label to change the Entertainment filter and how zeroin handles uncertain titles. You can revoke history access in Settings.

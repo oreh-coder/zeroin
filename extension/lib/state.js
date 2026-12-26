@@ -367,10 +367,16 @@ export function decide(state, token, choice, now = Date.now()) {
     p.token !== token ||
     p.choice ||
     p.verdict !== false ||
-    !['keep', 'close'].includes(choice)
+    !['keep', 'correct', 'close'].includes(choice)
   )
     return false
-  if (choice === 'keep') {
+  if (choice === 'correct') {
+    undoDrift(s, now)
+    p.verdict = true
+    p.source = 'user'
+    s.verdicts[verdictKey(p)] = { verdict: true, source: 'user' }
+    updateRow(s, 'corrected')
+  } else if (choice === 'keep') {
     s.passes[passKey(p)] = true
     s.counts.kept++
     updateRow(s, 'kept', p.reason)
