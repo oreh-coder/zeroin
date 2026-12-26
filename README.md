@@ -2,6 +2,8 @@
 
 Choose a task and how much time you want to spend on it. If a browser tab takes you off task, zeroin pauses the countdown. You can close the tab, keep browsing in that tab or correct the decision.
 
+[Download zeroin for Chrome](https://github.com/oreh-coder/zeroin/releases/latest/download/zeroin.zip) · [Installation guide](#install-in-chrome)
+
 ![The zeroin focus timer and pixel-art sunset](docs/zeroin-preview.jpg)
 
 ## Gemini Nano benchmark
@@ -25,14 +27,18 @@ We tested on a MacBook Pro with an Apple M3 Pro (12 CPU cores, 18 GPU cores), 18
 
 ## Install in Chrome
 
-1. In desktop Chrome 138 or later, open `chrome://extensions` and enable **Developer mode**.
-2. Choose **Load unpacked** and select [extension](extension/). If you’re using the ZIP, extract it first and choose the folder containing `manifest.json`.
-3. Pin zeroin. The first time you open it, choose **Analyze my history** or **Skip to timer**.
-4. Enter a task, pick a duration and click **Start focus**. The timer keeps working when you close the popup.
+Use desktop Chrome 138 or later.
+
+1. Download [zeroin.zip](https://github.com/oreh-coder/zeroin/releases/latest/download/zeroin.zip) from the [latest release](https://github.com/oreh-coder/zeroin/releases/latest).
+2. Extract the ZIP and move the folder somewhere you can keep it. Chrome loads the extension from that folder.
+3. Open `chrome://extensions` in Chrome and turn on **Developer mode** in the top right.
+4. Click **Load unpacked** and select the extracted folder containing `manifest.json`. If you cloned this repository or downloaded GitHub’s source archive, select the [extension](extension/) subfolder instead.
+5. Open the puzzle-piece menu in Chrome’s toolbar and pin **zeroin**.
+6. Click zeroin. Choose **Skip to timer** or **Analyze my history** for the optional 30-day report. Enter a task, choose a duration and click **Start focus**.
+
+To update, replace the files in the folder you loaded, then click **Reload** on the zeroin card in `chrome://extensions`. Check the version number on the card.
 
 To turn on title checks, open **Settings → Model setup & accuracy test**. Chrome may need to download Gemini Nano. Start the download on the device you’ll use, then run **Test Gemini Nano**. If it’s unavailable, zeroin uses site labels. YouTube follows the same rules as other sites.
-
-If you already loaded this folder, click **Reload** on the zeroin card in `chrome://extensions` to pick up version 1.3.0.
 
 ## Check what zeroin is doing
 
