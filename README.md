@@ -4,7 +4,7 @@ Choose a task and how much time you want to spend on it. If a browser tab takes 
 
 [Download zeroin for Chrome](https://github.com/oreh-coder/zeroin/releases/latest/download/zeroin.zip) · [Installation guide](#install-in-chrome)
 
-![The zeroin timer set for 25 minutes of calculus homework](docs/zeroin-preview.png)
+[![The zeroin timer set for 25 minutes of calculus homework](docs/zeroin-preview.webp)](docs/zeroin-preview.png)
 
 *The illustrations use the same UI components as the [interactive demo](#try-the-demo), with sample visits and simulated checks.*
 
@@ -50,7 +50,7 @@ In **Settings → Block first**, add a domain or paste a web address. Only the d
 
 | During focus | Edit domains | Domain reminder |
 | --- | --- | --- |
-| ![Newest decisions first](docs/activity.png) | ![Block first settings](docs/block-first.png) | ![Facebook reminder](docs/block-domain.png) |
+| [![Newest decisions first](docs/activity.webp)](docs/activity.png) | [![Block first settings](docs/block-first.webp)](docs/block-first.png) | [![Facebook reminder](docs/block-domain.webp)](docs/block-domain.png) |
 
 ## How time adds up
 
@@ -58,7 +58,7 @@ If you focus for 10 minutes, drift for 3 and then focus for another 15, you fini
 
 | First use | Optional history report | Off-task tab |
 | --- | --- | --- |
-| ![History invitation](docs/welcome.png) | ![Sample visit counts](docs/report.png) | ![YouTube reminder with Close tab, Keep visiting and This is on task](docs/detour.png) |
+| [![History invitation](docs/welcome.webp)](docs/welcome.png) | [![Sample visit counts](docs/report.webp)](docs/report.png) | [![YouTube reminder with Close tab, Keep visiting and This is on task](docs/detour.webp)](docs/detour.png) |
 
 - **Close tab** closes the current page and checks the tab you return to.
 - **Keep visiting** or Escape remembers this site in the current tab until you close the tab or end the session. Returning to an off-task page shows a small notice. Click Dismiss or wait four seconds. Opening the same site in a new tab brings back the full prompt if the page is off task. The countdown stays paused on unrelated pages. A relevant page resumes it.
@@ -88,7 +88,7 @@ npm run build
 
 The preview runs on [127.0.0.1:5173](http://127.0.0.1:5173). The build writes `dist/zeroin.zip` and `dist/zeroin-demo.html`. Run `npm run art` to regenerate the artwork, [pixel logo](docs/zeroin.png) and [SVG](docs/zeroin.svg).
 
-Run `npm run docs:render` to rebuild the eight README images from the UI source. The script prints each layout to a temporary PDF and renders a 3× PNG with Poppler’s `pdftocairo`. Set `CHROME_BIN` if Chrome or Chromium is installed in a custom location. Install Rethink Sans VN locally to match the lettering.
+Run `npm run docs:render` to rebuild the eight README images from the UI source. The script uses Chrome and Poppler’s `pdftocairo` to render 3× PNGs. It also uses `cwebp` to make smaller WebP images for the README. Click any preview to open the full-size PNG. Set `CHROME_BIN` if Chrome or Chromium is installed in a custom location. Install Rethink Sans VN locally to match the lettering.
 
 For integration tests, set `CHROME_BIN` to a Chrome for Testing executable. The test starts a temporary browser profile and a local page. The history option grants access in that test copy only and seeds three synthetic visits. The optional mock supplies deterministic answers in the test copy. The optional expiry check runs for one minute.
 

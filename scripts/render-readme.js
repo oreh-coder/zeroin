@@ -65,6 +65,23 @@ html,body{width:${w}px;height:${h}px;min-height:0;padding:0;overflow:hidden;prin
       { timeout: 25000, stdio: 'pipe' },
     )
     execFileSync('pdftocairo', ['-png', '-singlefile', '-r', '288', pdf, resolve('docs', name)])
+    // Render at the display density directly to keep pixel edges sharp.
+    if (name !== 'results') {
+      const preview = join(dir, name + '-inline')
+      const dpi = name === 'zeroin-preview' ? '192' : '144'
+      execFileSync('pdftocairo', ['-png', '-singlefile', '-r', dpi, pdf, preview])
+      execFileSync('cwebp', [
+        '-quiet',
+        '-q',
+        '90',
+        '-sharp_yuv',
+        '-m',
+        '6',
+        preview + '.png',
+        '-o',
+        resolve('docs', name + '.webp'),
+      ])
+    }
     console.log(name)
   }
 } finally {
