@@ -8,6 +8,22 @@ Choose a task and how much time you want to spend on it. If a browser tab takes 
 
 *The illustrations use the same UI components as the [interactive demo](#try-the-demo), with sample visits and simulated checks.*
 
+## AI Usage
+
+**During development.** We used ChatGPT and OpenAI Codex to research Chrome APIs, plan the interface and write substantial parts of the extension. Codex implemented and debugged the focus timer, tab tracking, reminders, activity log, history report and Gemini Nano integration. We also used it to write tests, build the benchmark and standalone demo, generate the pixel art and README images with code, and draft the documentation and release notes.
+
+**In the extension.** Gemini Nano runs on the student’s device through Chrome’s Prompt API. It compares the task with the active tab’s domain and title. It can also write a short reminder from the task when **AI-written nudges** is on. The 30-day history report stays separate from these prompts. **Block first** uses domain rules and skips the model.
+
+Students can check the source of a decision in **Activity log** and correct a mistaken pause with **This is on task**. Only the student can choose **Close tab**.
+
+**Demo and testing.** The [standalone demo](#try-the-demo) uses sample visits and scripted decisions. We ran the [classifier benchmark](docs/nano-benchmark.md) with Gemini Nano in Chrome. The 96% score measures agreement with the expected labels on that test set. It doesn’t measure how often students return to work.
+
+## Pre-existing Code
+
+We started with a written proposal. The [initial commit](https://github.com/oreh-coder/zeroin/commit/7e926f0) contained only a README. The [first product code](https://github.com/oreh-coder/zeroin/commit/0c8fef7) added the timer and session logic at 10:48 on December 26, 2026 (UTC+7).
+
+The extension uses Chrome’s Manifest V3 APIs and built-in Prompt API. Our [development tools](package.json) include esbuild for bundling, pngjs for artwork and Prettier for formatting. We bundle DM Sans and Jersey 10 with their [licenses](extension/assets/) and use Rethink Sans VN when installed locally.
+
 ## Gemini Nano benchmark
 
 Gemini Nano classified **192 of 200 checks correctly (96%)**. We ran the same 100 labeled cases twice across 62 tasks and 20 domains. In 30 pairs, the same title was relevant to one task and unrelated to another. Gemini got both decisions right in 29 pairs on each run.
