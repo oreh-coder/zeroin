@@ -3,6 +3,7 @@ import {
   deadline,
   passUntil,
   allowRestricted,
+  gateShown,
   prune,
   tick,
   remaining,
@@ -13,6 +14,7 @@ import {
   decide,
   away,
 } from './lib/state.js'
+import { skippedTab } from './lib/activity.js'
 import { showGate } from './lib/gate.js'
 
 // Only the service worker writes the shared state. Never hold this queue
@@ -74,7 +76,7 @@ async function badge(s) {
   const text = !s ? '' : s.paused ? 'Ⅱ' : drifting ? '!' : String(Math.ceil(remaining(s) / 60000))
   await chrome.action.setBadgeText({ text })
   await chrome.action.setBadgeBackgroundColor({
-    color: drifting ? '#bc314f' : s?.paused ? '#655F76' : '#6445C4',
+    color: drifting ? '#b5233b' : s?.paused ? '#785466' : '#c02c65',
   })
   const status = !s
     ? 'Focus timer'
@@ -133,7 +135,7 @@ async function analyze(s, info, ai, label) {
     result = await Promise.race([
       engine({ action: 'check', id, input, ai, label }),
       new Promise((resolve) => {
-        timer = setTimeout(() => resolve(null), 3100)
+        timer = setTimeout(() => resolve({source: 'labels', reason: 'timeout'}), 3100)
       }),
     ])
   } catch {
@@ -142,7 +144,7 @@ async function analyze(s, info, ai, label) {
     clearTimeout(timer)
     inflight.delete(id)
   }
-  result ??= { source: 'labels', verdict: null }
+  result ??= { source: 'labels', verdict: null, reason: 'error' }
   await run(async (state) => {
     const current = state.active
     if (current?.page?.token !== id || current.away || current.paused) return
@@ -164,7 +166,7 @@ async function foreground() {
   return (await chrome.tabs.query({ active: true, windowId: win.id }))[0]
 }
 async function matches(s) {
-  const info = await describe(await foreground(), s)
+  const info = await describe(await foreground(), s, data.blockFirst)
   const p = s.page
   return info && info.tabId === p.tabId && info.key === p.key && info.titleKey === p.titleKey
 }
@@ -182,6 +184,7 @@ async function intervene({ active: s, settings }) {
     }
     const result = await chrome.scripting.executeScript({
       target: { tabId: p.tabId },
+      injectImmediately: p.source === 'domain',
       func: showGate,
       args: [
         {
@@ -195,8 +198,8 @@ async function intervene({ active: s, settings }) {
         },
       ],
     })
-    p.shown = !!result[0]?.result
-    if (!p.shown) allowRestricted(s)
+    if (result[0]?.result) gateShown(s)
+    else allowRestricted(s)
   } catch {
     allowRestricted(s)
   }
@@ -219,7 +222,7 @@ function prepareModel(state) {
     })
     .catch(() => {})
 }
-async function observe(state) {
+async function observe(state, defer = false) {
   const s = state.active
   if (!s || s.paused) return
   const tab = await foreground()
@@ -227,9 +230,10 @@ async function observe(state) {
     if (!s.away) away(s)
     return
   }
-  const info = await describe(tab, s)
-  visit(state, info)
-  if (!info) return
+  if (defer && !tab.url && tab.status === 'loading') return
+  const info = await describe(tab, s, state.blockFirst)
+  visit(state, info, Date.now(), { skip: info ? null : skippedTab(tab), defer })
+  if (!info || (defer && s.page.source !== 'domain')) return
   const p = s.page
   if (p.source === 'pending') {
     if (tab.status === 'loading' && !info.title) return
@@ -237,8 +241,10 @@ async function observe(state) {
   } else if (p.verdict === false && !p.choice && !p.shown) await intervene(state)
 }
 let debounce
-function refresh(delay = 1500) {
+function refresh(delay = 1500, track = false) {
   if (data && (!data.active || data.active.paused)) return
+  // Record a foreground change now, but wait for a stable title before asking AI.
+  if (track) run((state) => observe(state, true))
   clearTimeout(debounce)
   debounce = setTimeout(() => {
     debounce = null
@@ -268,7 +274,7 @@ async function handle(state, msg, sender) {
         await observe(state)
       } catch {
         p.choice = null
-        p.shown = true
+        gateShown(s)
         throw new Error('Chrome couldn’t close this tab.')
       }
     }
@@ -289,6 +295,7 @@ async function handle(state, msg, sender) {
     s.page.titleKey = null
     await observe(state)
   }
+  if (msg.action === 'blockDomain') await observe(state)
   if (msg.action === 'start' || msg.action === 'toggle' || msg.name === 'ai' || msg.name === 'nudges') {
     prepareModel(state)
     await observe(state)
@@ -303,19 +310,20 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   )
   return true
 })
-chrome.tabs.onActivated.addListener(() => refresh())
+chrome.tabs.onActivated.addListener(() => refresh(1500, true))
 chrome.windows.onFocusChanged.addListener((id) =>
-  refresh(id === chrome.windows.WINDOW_ID_NONE ? 40 : 1500),
+  id === chrome.windows.WINDOW_ID_NONE ? refresh(40) : refresh(1500, true),
 )
 chrome.tabs.onUpdated.addListener((id, change, tab) => {
-  if ((data && !data.active) || !tab.active || (!change.url && !change.title && !change.status)) return
+  if ((data && !data.active) || !tab.active || (!change.url && !Object.hasOwn(change,'title') && !change.status)) return
+  if (!change.url && !change.status && data?.active?.page?.tabId === id && data.active.page.titleKey === 'domain') return
   if (change.status === 'loading' && !change.url) {
     run((state) => {
       const p = state.active?.page
       if (p?.tabId === id) p.shown = false
     })
   }
-  refresh()
+  refresh(1500, true)
 })
 chrome.tabs.onRemoved.addListener((id) => {
   if (!data || data.active?.page?.tabId === id) refresh(40)

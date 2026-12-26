@@ -55,7 +55,7 @@ export async function showGate({ token, task, site, remainingMs, source, art, nu
     'small',
     section,
     'zeroin  ·  ' +
-      (source === 'nano' ? 'Gemini Nano' : source === 'rules' ? 'Demo' : 'Site label') +
+      (source === 'domain' ? 'Block first' : source === 'nano' ? 'Gemini Nano' : source === 'rules' ? 'Demo' : 'Site label') +
       '  ·  ' +
       site,
   )

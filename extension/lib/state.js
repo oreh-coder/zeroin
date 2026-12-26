@@ -1,4 +1,6 @@
 import { normalizeSite } from './history.js'
+import { startRow, endPending, updateRow } from './activity.js'
+import { defaultBlocks, matchesDomain, parseDomain } from './domains.js'
 
 export const labels = ['Other', 'Work', 'Study', 'Mixed', 'Entertainment']
 export const PASS_MS = 5 * 60_000
@@ -8,12 +10,15 @@ export const initial = () => ({
   active: null,
   recap: null,
   labels: {},
+  blockFirst: [...defaultBlocks],
 })
 
 // Older installs stored a wall-clock deadline. Carry the unused portion forward.
 export function restoreState(saved, now = Date.now()) {
   const state = saved ?? initial()
+  state.blockFirst ??= [...defaultBlocks]
   const s = state.active
+  if (s) s.activity ??= []
   if (s && !s.mode) {
     const left = Math.max(0, s.end - (s.paused ?? now))
     Object.assign(s, {
@@ -55,7 +60,9 @@ export function finish(state, now = Date.now()) {
   const s = state.active
   if (!s) return
   const { focused, drifted, left } = totals(s, now)
+  endPending(s, 'ended')
   state.recap = {
+    activity: s.activity,
     task: s.task,
     minutes: s.minutes,
     focused,
@@ -85,6 +92,7 @@ export function prune(state, now = Date.now()) {
   if (s.page?.choice === 'keep' && !passUntil(s, s.page, now)) {
     s.page.choice = null
     s.page.token = crypto.randomUUID()
+    s.page.repeat = true
   }
 }
 export function command(state, msg, now = Date.now()) {
@@ -113,6 +121,7 @@ export function command(state, msg, now = Date.now()) {
         away: false,
         verdicts: {},
         passes: {},
+        activity: [],
       }
       break
     }
@@ -121,6 +130,7 @@ export function command(state, msg, now = Date.now()) {
       settle(s, now)
       s.paused = s.paused ? null : now
       if (s.page) s.page.shown = false
+      if (s.paused) interruptCheck(s, 'paused')
       break
     case 'finish':
       finish(state, now)
@@ -131,6 +141,21 @@ export function command(state, msg, now = Date.now()) {
     case 'dismiss':
       state.recap = null
       break
+    case 'clearActivity': {
+      const session = s ?? state.recap
+      if (session) session.activity = []
+      break
+    }
+    case 'blockDomain': {
+      const host = parseDomain(msg.host)
+      if (!host) throw new Error('Enter a domain like example.com.')
+      if (msg.remove) state.blockFirst = state.blockFirst.filter((d) => d !== host)
+      else {
+        if (state.blockFirst.includes(host)) throw new Error('This domain is already on the list.')
+        state.blockFirst.push(host)
+      }
+      break
+    }
     case 'label':
       if (
         !labels.includes(msg.label) ||
@@ -167,16 +192,22 @@ async function fingerprint(text) {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
   return Array.from(new Uint8Array(bytes).slice(0, 16), (v) => v.toString(16).padStart(2, '0')).join('')
 }
-export async function describe(tab, session) {
+export async function describe(tab, session, blockFirst = defaultBlocks) {
   if (!tab || tab.incognito || !/^https?:\/\//i.test(tab.url)) return null
   const u = new URL(tab.url)
   const site = normalizeSite(tab.url)
   if (!site || site === 'chromewebstore.google.com' || site in Object.prototype) return null
+  // Decide from the host before touching tab.title. A URL fingerprint still
+  // scopes a manual correction to this page, even when its title changes.
+  const domainOnly = matchesDomain(u.hostname.replace(/\.$/, ''), blockFirst)
   if (site === 'youtube.com' && u.pathname === '/watch')
     u.search = '?v=' + encodeURIComponent(u.searchParams.get('v') || '')
   for (const key of [...u.searchParams.keys()])
     if (/^(utm_|fbclid|gclid)/.test(key)) u.searchParams.delete(key)
   u.hash = ''
+  if (domainOnly) {
+    return {tabId: tab.id, site, domainOnly, key: await fingerprint(session.id + u.href), titleKey:'domain'}
+  }
   const title = (tab.title || '')
     .replace(/^\(\d+\)\s*/, '')
     .trim()
@@ -190,30 +221,48 @@ export async function describe(tab, session) {
     key,
     titleKey,
     site,
+    domainOnly,
     title,
     short: site === 'youtube.com' && u.pathname.startsWith('/shorts/'),
   }
 }
 const verdictKey = (p) => p.key + '|' + p.titleKey
-export function visit(state, info, now = Date.now()) {
+function interruptCheck(s, reason) {
+  endPending(s, reason)
+  if (s.page?.source === 'pending') {
+    // Discard late results even after a quick pause and resume.
+    s.page.token = crypto.randomUUID()
+    s.page.titleKey = null
+  }
+}
+export function visit(state, info, now = Date.now(), { skip, defer = false } = {}) {
   const s = state.active
   if (!s || s.paused) return false
   s.away = false
   if (!info) {
+    endPending(s, 'changed')
+    if (skip && (skip.tabId !== s.skip?.tabId || skip.reason !== s.skip?.reason))
+      startRow(s, 'Chrome', 'skipped', skip.reason)
+    s.skip = skip ?? null
     s.page = null
     setMode(s, 'focus', now)
     return false
   }
+  s.skip = null
   const { tabId, key, titleKey, site } = info
   if (s.page?.key !== key || s.page.tabId !== tabId) {
+    endPending(s, 'changed')
     s.page = { tabId, key, site }
     s.counts.visits++
   }
   const p = s.page
   if (p.titleKey === titleKey) {
     if (p.verdict !== null) setMode(s, p.verdict ? 'focus' : 'drift', now)
+    else if (!defer) resolveSaved(state, now)
     return false
   }
+  // A loading tab can announce several titles for the same navigation.
+  if (p.source !== 'pending' || s.activity[0]?.outcome !== 'checking') startRow(s, site)
   Object.assign(p, {
     titleKey,
     token: crypto.randomUUID(),
@@ -221,13 +270,20 @@ export function visit(state, info, now = Date.now()) {
     verdict: null,
     choice: null,
     shown: false,
+    repeat: false,
+    reason: null,
   })
-  const saved = s.verdicts[verdictKey(p)]
-  if (saved) {
-    resolveCheck(state, p.token, saved, now)
+  if (info.domainOnly) {
+    const correction = s.verdicts[verdictKey(p)]
+    resolveCheck(state, p.token, correction?.source === 'user' ? correction : {source:'domain',verdict:false}, now)
     return false
   }
-  return true
+  return !defer && !resolveSaved(state, now)
+}
+function resolveSaved(state, now) {
+  const p = state.active.page
+  const saved = state.active.verdicts[verdictKey(p)]
+  return saved && resolveCheck(state, p.token, { ...saved, reason: 'cached' }, now)
 }
 export function resolveCheck(state, token, result, now = Date.now()) {
   const s = state.active,
@@ -241,16 +297,28 @@ export function resolveCheck(state, token, result, now = Date.now()) {
       ? result.verdict
       : labelAllows(p.site, state.labels)
   const source = certain ? result.source : 'labels'
-  if (certain) s.verdicts[verdictKey(p)] = { verdict, source }
+  if (certain && source !== 'domain') s.verdicts[verdictKey(p)] = { verdict, source }
   Object.assign(p, {
     checked: now,
     startedDrift: s.mode === 'focus' && !verdict,
     verdict,
     source,
+    reason: result.reason ?? null,
     choice: !verdict && passUntil(s, p, now) ? 'keep' : null,
   })
+  if (verdict) updateRow(s, source === 'user' ? 'corrected' : 'allowed', p.reason)
+  else if (p.choice === 'keep') updateRow(s, 'kept', 'pass')
   setMode(s, verdict ? 'focus' : 'drift', now)
   return true
+}
+// Only claim a block once the dialog has actually appeared.
+export function gateShown(s) {
+  const p = s.page
+  if (!p || p.verdict !== false || p.choice || s.paused || s.away) return
+  if (p.repeat) startRow(s, p.site)
+  p.repeat = false
+  p.shown = true
+  updateRow(s, 'blocked', p.reason)
 }
 const blockedByDefault = new Set([
   'facebook.com',
@@ -268,6 +336,8 @@ export function allowRestricted(s, now = Date.now()) {
   const p = s.page
   if (!p || p.verdict !== false) return
   undoDrift(s, now)
+  if (p.repeat) startRow(s, p.site)
+  updateRow(s, 'skipped', 'restricted')
   Object.assign(p, { verdict: true, source: 'restricted', shown: false })
 }
 function undoDrift(s, now) {
@@ -296,16 +366,19 @@ export function decide(state, token, choice, now = Date.now()) {
     p.verdict = true
     p.source = 'user'
     s.verdicts[verdictKey(p)] = { verdict: true, source: 'user' }
+    updateRow(s, 'corrected')
   } else if (choice === 'keep') {
     s.passes[passKey(p)] = now + PASS_MS
     s.counts.kept++
-  }
+    updateRow(s, 'kept', p.reason)
+  } else updateRow(s, 'blocked', 'closed')
   p.choice = choice
   p.shown = false
   return true
 }
 export function away(s, now = Date.now()) {
   if (s.paused) return
+  interruptCheck(s, 'inactive')
   s.away = true
   if (s.page) s.page.shown = false
   setMode(s, 'focus', now)

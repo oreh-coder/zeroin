@@ -16,15 +16,18 @@ async function check({ id, input, ai, label }) {
     worker.addEventListener('message', handle)
     worker.postMessage({ id, site: input.site, label })
   })
+  let reason = 'disabled'
   if (ai) {
     try {
       const verdict = await classify(input, signal)
       if (verdict !== null) return { verdict, source: 'nano' }
-    } catch {
-      /* model unavailable, interrupted, too slow or invalid */
+      reason = 'unsure'
+    } catch (error) {
+      reason = error.name === 'TimeoutError' ? 'timeout'
+        : error.message === 'Model not ready' ? 'unavailable' : 'error'
     }
   }
-  return backup
+  return { ...(await backup), reason }
 }
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (msg.to !== 'engine' || sender.id !== chrome.runtime.id || sender.tab) return
