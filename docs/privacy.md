@@ -28,7 +28,7 @@ A page can prevent Chrome from displaying a reminder. Browser settings, local fi
 | --- | --- |
 | HTTP and HTTPS sites, scripting | Read the active tab’s navigation information and show a reminder that can pause media. |
 | Storage | Restore your session and remember settings and labels. |
-| Alarms | Update the toolbar badge, end the timer and repeat a reminder after five minutes. |
+| Alarms | Update the toolbar badge and end the timer. |
 | Notifications | Show an optional completion notice without the task name. |
 | Offscreen | Run local checks after the popup closes. |
 | History, optional | Count visits for the 30-day report you request. |

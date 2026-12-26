@@ -24,10 +24,10 @@ A 25-minute goal takes 28 minutes to finish if you spend three minutes off task.
 | A tab helps with the task | Keep counting down. Show the minutes left on the toolbar icon. |
 | A tab looks unrelated | Pause the countdown, start counting drifted time and show a red exclamation mark. Blur the page, pause its media and ask whether you want to stay. |
 | You choose **Close tab** | Close that tab and check the tab that comes into view. If you just closed the last tab in a window, leave a new tab open. |
-| You choose **Keep visiting** | Hide the reminder for five minutes on that site in that tab. Scrolling to another Short won’t bring it back early. Time on unrelated pages still counts as drifted. |
-| You return to a useful page | Resume the countdown immediately after the check, even during a five-minute pass. |
+| You choose **Keep visiting** | Remember the site in this tab for the session. Show a dismissible four-second notice on subsequent off-task visits. Time on unrelated pages still counts as drifted. |
+| You return to a useful page | Resume the countdown immediately after the check. |
 | You choose **This is on task** | Correct the current interval. Remember the page for a domain rule, or the page and title for a title check, until the session ends. |
-| The five minutes run out | Ask again if you’re still on an unrelated page. |
+| You open the same site in another tab | Show the full prompt if the page is off task. |
 | You reach the goal or stop early | Open the results in a tab. Show focused and drifted time, using seconds for short intervals. Offer another session. |
 
 Chrome can’t tell what you’re doing on a phone or in another app. The timer counts that time as focused. It also keeps running on new tabs, local files, browser settings and extension pages. Use Pause when you step away.
@@ -36,9 +36,9 @@ Chrome can’t tell what you’re doing on a phone or in another app. The timer 
 
 Use plain JavaScript, HTML and CSS with Manifest V3. The extension runs directly from its folder. Only the packaging and test tools need Node.
 
-The service worker owns the session. It processes changes in order so that a late answer from one tab can’t overwrite a decision about another. Save the current task, timing information, counters, page decisions and five-minute passes in `chrome.storage.local`. Use session-specific identifiers for pages and titles. Keep the original title out of storage.
+The service worker owns the session. It processes changes in order so that a late answer from one tab can’t overwrite a decision about another. Save the current task, timing information, counters, page decisions and tab exceptions in `chrome.storage.local`. Use session-specific identifiers for pages and titles. Keep the original title out of storage.
 
-The popup displays the time left. Chrome alarms handle the deadline, toolbar badge and next reminder even after the popup closes. Clear the deadline during drift and schedule a new one when focus resumes. Rebuild the alarms from the saved state when the worker restarts.
+The popup displays the time left. Chrome alarms handle the deadline, toolbar badge and session end even after the popup closes. Clear the deadline during drift and schedule a new one when focus resumes. Rebuild the alarms from the saved state when the worker restarts.
 
 ## 4. Build in small, testable steps
 
@@ -63,7 +63,7 @@ Use English tasks and page titles for the demo. Send only the task, domain and t
 - `off_task` pauses it.
 - `unsure` uses the site label. The same rule applies if the model is missing, slow or returns an invalid answer.
 
-Start with Facebook, Instagram, TikTok, X, Reddit and Netflix marked as distractions. An unclear YouTube title stays open by default. A specific page can still be relevant on a site you usually visit for entertainment. Save definite answers for the session. Let zeroin reconsider an uncertain page when you return.
+Start with Facebook, Instagram, TikTok, X, Reddit and Netflix marked as distractions. YouTube follows the same rules as other sites. A specific page can still be relevant on a site you usually visit for entertainment. Save definite answers for the session. Let zeroin reconsider an uncertain page when you return.
 
 ## 6. Test and present
 
@@ -73,6 +73,6 @@ For a one-minute demonstration, type “homework math” and start the timer. Pl
 
 When the reminder appears, compare zeroin with a blocker that makes one decision for a whole domain. The original demo line was “Same website, different decision. A normal blocker can’t do that.”
 
-Before presenting, try **Keep visiting** and scroll to a second Short. Check that drifted time grows while the countdown stays put. Verify the reminder returns after five minutes. Switch off AI and check that the Facebook label still works. Save a backup recording of the walkthrough.
+Before presenting, try **Keep visiting** and scroll to a second Short. Check that drifted time grows while the countdown stays put. Check that the notice disappears and a new tab still gets the full prompt. Switch off AI and check that the Facebook label still works. Save a backup recording of the walkthrough.
 
 Reserve the final 45 minutes for testing and fixes. If time runs short, defer the optional features first, then the repeat reminder, then the badge. Keep the countdown, title check, soft block and results page in the demo.

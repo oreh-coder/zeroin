@@ -1,6 +1,7 @@
 // Self-contained for chrome.scripting.executeScript's isolated world.
 // The preview uses the same UI with an in-memory action handler.
 export async function showGate({ token, task, site, remainingMs, source, art, nudge }, preview) {
+  globalThis.__zeroinNotice?.()
   const runtime = preview ? null : chrome.runtime
   const slot = '__zeroinPrompt'
   if (globalThis[slot]?.token === token && globalThis[slot].host.isConnected) return true
@@ -25,7 +26,7 @@ export async function showGate({ token, task, site, remainingMs, source, art, nu
     *{box-sizing:border-box}
     dialog{border:2px solid #3b2331;background:#fffaf1;color:#3b2331;
       padding:0;border-radius:22px;pointer-events:auto;text-align:center;box-shadow:0 7px 0 #472338;
-      width:min(400px,92vw);max-height:94vh;font:15px/1.45 system-ui,sans-serif;margin:auto;overflow:auto;
+      width:min(400px,92vw);max-height:94vh;font:15px/1.45 "Rethink Sans VN",system-ui,sans-serif;margin:auto;overflow:auto;
       color-scheme:light}
     dialog::backdrop{background:rgba(52,18,43,.65);backdrop-filter:blur(8px)}
     section{padding:20px 24px 14px}
@@ -76,7 +77,7 @@ export async function showGate({ token, task, site, remainingMs, source, art, nu
   const row = el('footer', section)
   const close = el('button', row, 'Close tab', 'close')
   const keep = el('button', row, 'Keep visiting')
-  el('p', section, 'Keep visiting hides this reminder for 5 minutes. Your timer stays paused.', 'meta')
+  el('p', section, 'Keep visiting applies to this site in this tab. Your timer stays paused.', 'meta')
   const correct = el('button', section, 'This is on task', 'correct')
   const previous = document.activeElement
   document.documentElement.append(host)
@@ -159,4 +160,36 @@ export async function showGate({ token, task, site, remainingMs, source, art, nu
     handle('keep')
   })
   return true
+}
+
+// Nonmodal reminder for an off-task return in a tab the user already allowed.
+export function showNotice(site) {
+  const slot = '__zeroinNotice'
+  globalThis[slot]?.()
+  if (!document.documentElement) return
+  const host = document.createElement('div')
+  host.style.cssText =
+    'all:initial!important;position:fixed!important;top:16px!important;right:16px!important;z-index:2147483647!important'
+  const root = host.attachShadow({ mode: 'closed' })
+  const box = document.createElement('div')
+  box.setAttribute('role', 'status')
+  box.style.cssText =
+    'display:flex;align-items:center;gap:14px;max-width:min(340px,80vw);padding:12px 16px;font:14px/1.4 "Rethink Sans VN",system-ui;color:#3b2331;background:#fffaf3;border:1px solid #e7adc3;border-radius:14px;box-shadow:0 5px 22px #38162930;overflow-wrap:anywhere'
+  const text = document.createElement('span')
+  text.textContent = 'zeroin · Timer paused on ' + site
+  const close = document.createElement('button')
+  close.style.cssText =
+    'border:0;background:#ffe3ec;color:#941d4d;padding:8px;border-radius:8px;font:600 13px "Rethink Sans VN",system-ui;cursor:pointer'
+  close.textContent = 'Dismiss'
+  box.append(text, close)
+  root.append(box)
+  document.documentElement.append(host)
+  const remove = () => {
+    clearTimeout(timer)
+    host.remove()
+    delete globalThis[slot]
+  }
+  const timer = setTimeout(remove, 4000)
+  close.onclick = remove
+  globalThis[slot] = remove
 }

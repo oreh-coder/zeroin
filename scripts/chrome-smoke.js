@@ -10,7 +10,6 @@ import { once } from 'node:events'
 const executable = process.env.CHROME_BIN
 if (!executable) throw new Error('Set CHROME_BIN to a Chrome for Testing executable.')
 const mock = process.env.TEST_MODEL === 'mock'
-const waitForPass = process.env.TEST_PASS === '1'
 const expiry = process.env.TEST_EXPIRY === '1'
 const root = await mkdtemp(join(tmpdir(), 'zeroin-check-'))
 const build = join(root, 'extension')
@@ -77,8 +76,6 @@ await writeFile(
     expiry +
     ', mock=' +
     mock +
-    ',waitForPass=' +
-    waitForPass +
     '\n' +
     (await readFile('tests/fixture.chrome', 'utf8')),
 )
@@ -107,10 +104,7 @@ child.stderr.on('data', (d) => {
   if (process.env.DEBUG) console.log(d.toString())
   logs = (logs + d).slice(-6000)
 })
-const timer = setTimeout(
-  () => done({ error: 'Chrome fixture timed out.' }),
-  (expiry ? 95000 : 26000) + (waitForPass ? 310000 : 0),
-)
+const timer = setTimeout(() => done({ error: 'Chrome fixture timed out.' }), expiry ? 95000 : 26000)
 child.on('error', (e) => done({ error: e.message }))
 try {
   const report = await result

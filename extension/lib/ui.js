@@ -1,4 +1,4 @@
-import { labels, remaining, totals, passUntil } from './state.js'
+import { labels, remaining, totals } from './state.js'
 import { labelFor } from './history.js'
 import { icon } from './icons.js'
 import { outcomes, reasons, sources } from './activity.js'
@@ -33,12 +33,7 @@ const info = {
   available: 'If Gemini can’t decide within 3 seconds, zeroin uses the site label.',
 }
 function driftText(s) {
-  const until = passUntil(s)
-  return (
-    'Drifted ' +
-    duration(totals(s).drifted) +
-    (until ? ' · Reminder in ' + duration(until - Date.now()) : '')
-  )
+  return 'Drifted ' + duration(totals(s).drifted)
 }
 function pageStatus(session) {
   if (session.paused) return 'Checks paused'
@@ -47,7 +42,7 @@ function pageStatus(session) {
   if (!p) return session.skip ? 'Skipped · ' + reasons[session.skip.reason] : 'Waiting for a page'
   if (p.choice === 'correct') return 'Marked as on task'
   if (p.source === 'restricted') return 'Page unavailable · Timer running'
-  if (p.choice === 'keep') return 'Off task · Reminder snoozed'
+  if (p.choice === 'keep') return 'Off task · Allowed in this tab'
   if (p.source === 'pending') return 'Checking page…'
   if (p.verdict === false) return p.shown ? 'Possible distraction' : 'Couldn’t show prompt on this page'
   return p.verdict === true ? 'On task' : 'No clear match'
@@ -123,7 +118,7 @@ export async function mount(platform) {
     else app.textContent = error.message
   }
   function header(title) {
-    const home = `<div class="brand"><img src="${platform.logo ?? 'assets/zero48.png'}" alt="">zeroin</div>`
+    const home = `<div class="brand"><img src="${platform.logo ?? 'assets/zero48.png'}" alt="">zeroin<span class="audience">for students</span></div>`
     const back = `<div class="row">${tool('home', 'Back to timer', 'back')}<h1>${title}</h1></div>`
     return `<header>${!title || first ? home : back}<nav>${first ? '<span class="minor">Site report</span>' : !title ? tool('report', 'Site report', 'chart') + tool('settings', 'Settings', 'gear') : view === 'report' && report ? tool('refresh', 'Refresh report', 'reset') : ''}</nav></header>`
   }
@@ -279,7 +274,7 @@ export async function mount(platform) {
           .join('') ||
         `<p class="empty">${rows.length ? 'No sites labeled Entertainment yet. Choose a label in All visits.' : 'No web visits found in the last 30 days.'}</p>`
       }${matching.length > limit ? btn('more', 'Show more sites', 'link') : ''}</div>
-      <p class="note">${report.skipped ? 'Some history was unavailable. ' : ''}If a title is unclear, zeroin pauses on sites you mark Entertainment. Mixed sites like YouTube stay open.</p>
+      <p class="note">${report.skipped ? 'Some history was unavailable. ' : ''}If a title is unclear, zeroin pauses on sites you mark Entertainment.</p>
       ${btn('home', (state.active ? 'Back to timer' : 'Set up timer') + icon('arrow', 17))}`
     )
   }
@@ -298,7 +293,7 @@ export async function mount(platform) {
       ${btn('lab', (status === 'available' ? 'Test 20 titles' : 'Model setup & accuracy test') + icon('external', 15), 'link')}
       <section class="panel block-first">
         <b>Block first</b>
-        <p>Block these sites and their subdomains during focus without checking titles. You can still choose Keep visiting for 5 minutes.</p>
+        <p>Block these sites and their subdomains during focus without checking titles. Keep visiting applies only to this tab.</p>
         <form id="domain-form" class="row">
           <input id="domain" aria-label="Domain to block" required type="text" inputmode="url" placeholder="example.com" autocomplete="off" spellcheck="false">
           <button class="secondary" type="submit">Add</button>

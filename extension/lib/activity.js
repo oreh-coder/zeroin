@@ -67,7 +67,7 @@ export const reasons = {
   error: 'AI check failed',
   unsure: 'AI unsure',
   disabled: 'AI off',
-  pass: '5-minute pass',
+  pass: 'Allowed in this tab',
   closed: 'Tab closed',
   cached: 'Earlier check',
 }

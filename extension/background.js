@@ -1,7 +1,6 @@
 import {
   restoreState,
   deadline,
-  passUntil,
   allowRestricted,
   gateShown,
   prune,
@@ -15,7 +14,7 @@ import {
   away,
 } from './lib/state.js'
 import { skippedTab } from './lib/activity.js'
-import { showGate } from './lib/gate.js'
+import { showGate, showNotice } from './lib/gate.js'
 
 // Only the service worker writes the shared state. Never hold this queue
 // while waiting for an AI response or for a response to the prompt.
@@ -88,15 +87,13 @@ async function badge(s) {
   await chrome.action.setTitle({ title: 'zeroin · ' + status })
 }
 function scheduleKey(s) {
-  return s ? JSON.stringify([s.id, s.mode, s.paused, deadline(s), s.passes]) : ''
+  return s ? JSON.stringify([s.id, s.mode, s.paused, deadline(s)]) : ''
 }
 async function schedule(s) {
   await Promise.all(['finish', 'badge', 'pass'].map((name) => chrome.alarms.clear(name)))
   if (s && !s.paused) {
     const end = deadline(s)
     if (end !== null) await chrome.alarms.create('finish', { when: end })
-    const pass = Math.min(...Object.values(s.passes))
-    if (Number.isFinite(pass)) await chrome.alarms.create('pass', { when: pass })
     await chrome.alarms.create('badge', { periodInMinutes: 1 })
   }
   await badge(s)
@@ -195,7 +192,21 @@ async function matches(s) {
 let art
 async function intervene({ active: s, settings }) {
   const p = s.page
-  if (!p || p.shown || p.choice || p.verdict !== false || passUntil(s) || remaining(s) === 0) return
+  if (p?.notice && p.choice === 'keep') {
+    if (await matches(s)) {
+      p.notice = false
+      await chrome.scripting
+        .executeScript({
+          target: { tabId: p.tabId },
+          injectImmediately: true,
+          func: showNotice,
+          args: [p.site],
+        })
+        .catch(() => {})
+    }
+    return
+  }
+  if (!p || p.shown || p.choice || p.verdict !== false || remaining(s) === 0) return
   try {
     art ??=
       'data:image/png;base64,' +
@@ -269,7 +280,7 @@ async function observe(state, defer = false) {
   if (p.source === 'pending') {
     if (tab.status === 'loading' && !info.title) return
     analyze(structuredClone(s), info, state.settings.ai, state.labels[info.site]).catch(() => {})
-  } else if (p.verdict === false && !p.choice && !p.shown) await intervene(state)
+  } else if (p.verdict === false && (!p.choice || p.notice) && !p.shown) await intervene(state)
 }
 let debounce, batchStart
 function refresh(delay = 250, track = false) {
@@ -367,7 +378,10 @@ chrome.tabs.onUpdated.addListener((id, change, tab) => {
   if (change.status === 'loading' && !change.url) {
     run((state) => {
       const p = state.active?.page
-      if (p?.tabId === id) p.shown = false
+      if (p?.tabId === id) {
+        p.shown = false
+        if (p.choice === 'keep' && !state.active.paused) p.notice = true
+      }
     })
   }
   refresh(250, true)
@@ -382,7 +396,7 @@ chrome.tabs.onRemoved.addListener((id) => {
     })
 })
 chrome.alarms.onAlarm.addListener((alarm) => {
-  if (!['badge', 'pass', 'finish'].includes(alarm.name)) return
+  if (!['badge', 'finish'].includes(alarm.name)) return
   run(async (state) => {
     await badge(state.active)
     if (!debounce) await observe(state)

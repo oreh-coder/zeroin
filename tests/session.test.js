@@ -14,7 +14,7 @@ import {
   decide,
   away,
   prune,
-  passUntil,
+  hasPass,
   allowRestricted,
   labelAllows,
 } from '../extension/lib/state.js'
@@ -117,25 +117,24 @@ test('correction reassigns the current interval and persists for this page and t
   command(state, { action: 'finish' }, 6000)
   assert.deepEqual([state.recap.focused, state.recap.drifted, state.recap.drifts], [5000, 0, 0])
 })
-test('the five-minute pass follows Shorts in one tab and expires without navigation', () => {
+test('Keep visiting stays in one tab for the session', () => {
   const state = start()
   visit(state, page(), 1000)
   check(state, false, 2000)
   assert.ok(choose(state, 'keep', 3000))
   const s = state.active
-  assert.equal(passUntil(s, s.page, 3000), 303000)
+  assert.equal(hasPass(s), true)
   visit(state, page('2'), 9000)
   check(state, false, 9000)
   assert.equal(s.page.choice, 'keep')
-  assert.equal(passUntil(s, page('2', 'a', 2), 9000), 0)
-  assert.equal(passUntil(s, page('2', 'a', 1, 'reddit.com'), 9000), 0)
+  assert.equal(hasPass(s, page('2', 'a', 2)), false)
+  assert.equal(hasPass(s, page('2', 'a', 1, 'reddit.com')), false)
   assert.equal(remaining(s, 300000), 59000)
   const stale = s.page.token
-  prune(state, 302999)
+  prune(state, 603000)
   assert.equal(s.page.choice, 'keep')
-  prune(state, 303000)
-  assert.equal(s.page.choice, null)
-  assert.notEqual(s.page.token, stale)
+  assert.equal(s.page.token, stale)
+  assert.ok(s.page.notice)
   assert.equal(s.counts.drifts, 1)
   assert.equal(totals(s, 303000).drifted, 301000)
 })
@@ -222,7 +221,10 @@ test('navigation keys ignore fragments and counts, and never persist raw URLs or
   }
   const a = await describe(tab, state.active)
   assert.equal(a.title, 'Lecture 1 - YouTube')
-  assert.equal((await describe({ ...tab, url: tab.url + '&list=abc#/value' }, state.active)).key, a.key)
+  assert.equal(
+    (await describe({ ...tab, url: tab.url + '&utm_source=abc#/value' }, state.active)).key,
+    a.key,
+  )
   assert.notEqual(
     (await describe({ ...tab, url: 'https://www.youtube.com/watch?v=22' }, state.active)).key,
     a.key,

@@ -1,7 +1,6 @@
 import { mount } from './extension/lib/ui.js'
 import {
   restoreState,
-  passUntil,
   remaining,
   command,
   tick,
@@ -12,7 +11,7 @@ import {
   decide,
   gateShown,
 } from './extension/lib/state.js'
-import { showGate } from './extension/lib/gate.js'
+import { showGate, showNotice } from './extension/lib/gate.js'
 import { icon } from './extension/lib/icons.js'
 import { skippedTab } from './extension/lib/activity.js'
 
@@ -24,7 +23,6 @@ let update,
   selected = null,
   currentSession,
   shown,
-  alarm,
   previous = 0,
   shortIndex = 0
 const math = (task) => /\b(math|calculus|algebra)\b/i.test(task)
@@ -47,22 +45,13 @@ function page(i, s) {
   ][i]
 }
 function present() {
-  clearTimeout(alarm)
+  globalThis.__zeroinNotice?.()
   const s = data.active,
     p = s?.page
   if (!p || s.paused || p.verdict !== false) return
-  const until = passUntil(s)
-  if (until) {
-    alarm = setTimeout(
-      () => {
-        prune(data)
-        present()
-        save()
-        update(structuredClone(data))
-      },
-      Math.max(1, until - Date.now()),
-    )
-    return
+  if (p.notice) {
+    p.notice = false
+    showNotice(p.site)
   }
   if (p.choice) return
   gateShown(s)

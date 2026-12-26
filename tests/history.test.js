@@ -63,7 +63,7 @@ test('cancel a scan and gracefully handle missing data', async () => {
 test('categories use known hosts, respect manual overrides and never classify by substring', () => {
   assert.equal(normalizeSite('https://en.wikipedia.org/wiki/study'), 'wikipedia.org')
   assert.equal(normalizeSite('https://docs.google.com/a'), 'docs.google.com')
-  assert.equal(labelFor('youtube.com'), 'Mixed')
+  assert.equal(labelFor('youtube.com'), 'Other')
   assert.equal(labelFor('netflix.com'), 'Entertainment')
   assert.equal(labelFor('youtube.com', { 'youtube.com': 'Entertainment' }), 'Entertainment')
   assert.equal(labelFor('pretendnetflix.com'), 'Other')

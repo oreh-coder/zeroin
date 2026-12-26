@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import { ACTIVITY_LIMIT, skippedTab } from '../extension/lib/activity.js'
 import { matchesDomain, parseDomain } from '../extension/lib/domains.js'
 import {
-  PASS_MS,
   allowRestricted,
   away,
   command,
@@ -118,7 +117,7 @@ test('a newly added rule wins over a pending title verdict, removal restores tit
   assert.equal(s.activity[0].outcome, 'allowed')
 })
 
-test('Keep visiting expires and prompts again, corrections cover only that page', async () => {
+test('Keep visiting stays in one tab, corrections cover only that page', async () => {
   const state = start(),
     s = state.active
   const info = await check(state, page('facebook.com'))
@@ -135,15 +134,18 @@ test('Keep visiting expires and prompts again, corrections cover only that page'
   assert.equal(s.activity[0].reason, 'closed')
   visit(state, info, 2000)
   assert.equal(s.page.choice, 'keep')
-  prune(state, 1700 + PASS_MS)
+  prune(state, 601700)
+  assert.equal(s.page.choice, 'keep')
+  assert.ok(s.page.notice)
+  const fresh = { ...info, tabId: 3 }
+  visit(state, fresh, 601750)
   gateShown(s)
   assert.equal(s.activity[0].outcome, 'blocked')
-  assert.equal(s.activity[1].outcome, 'kept')
-  decide(state, s.page.token, 'correct', 1800 + PASS_MS)
+  decide(state, s.page.token, 'correct', 1800 + 600000)
   assert.equal(s.activity[0].outcome, 'corrected')
-  visit(state, await check(state, page('facebook.com', '/another')), 1900 + PASS_MS)
+  visit(state, await check(state, page('facebook.com', '/another')), 1900 + 600000)
   assert.equal(s.page.verdict, false)
-  visit(state, info, 2000 + PASS_MS)
+  visit(state, info, 2000 + 600000)
   assert.equal(s.page.source, 'user')
   assert.equal(s.page.verdict, true)
   assert.equal(s.mode, 'focus')

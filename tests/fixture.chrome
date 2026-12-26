@@ -119,7 +119,7 @@ try {
   await choose('keep', bad.token)
   assert((await newest()).outcome === 'kept', 'Keep visiting missing')
   const pass = await chrome.alarms.get('pass')
-  assert(Math.abs(pass.scheduledTime - Date.now() - 300000) < 2000, 'Five minute alarm')
+  assert(!pass, 'Unexpected reminder alarm')
   await chrome.scripting.executeScript({
     target: { tabId: tab.id },
     func: () => history.pushState({}, '', '/short2'),
@@ -129,14 +129,20 @@ try {
     return p.key !== bad.key && p.choice === 'keep' && !p.shown && p
   })
   assert(remaining((await ask('get')).active) === frozen, 'Countdown advanced on a detour')
-  assert((await newest()).reason === 'pass', 'Missing 5-minute pass in log')
-  report.snoozed = true
-  if (waitForPass) {
-    await delay(pass.scheduledTime - Date.now() + 700)
-    assert((await current()).shown, 'Reminder did not return after five minutes')
-    report.realPassExpired = true
-    await choose('keep', (await current()).token)
-  }
+  assert((await newest()).reason === 'pass', 'Missing tab exception in log')
+  report.tabException = true
+  const notice = await chrome.scripting.executeScript({
+    target: { tabId: tab.id },
+    func: () => typeof globalThis.__zeroinNotice === 'function',
+  })
+  assert(notice[0].result, 'Missing nonmodal notice')
+  await delay(4200)
+  const [expiredNotice] = await chrome.scripting.executeScript({
+    target: { tabId: tab.id },
+    func: () => !!globalThis.__zeroinNotice,
+  })
+  assert(!expiredNotice.result && !(await current()).shown, 'Notice did not disappear')
+  report.noticeExpired = true
   await ask('toggle')
   assert((await ask('get')).active.paused, 'Manual pause failed')
   await ask('toggle')
@@ -177,7 +183,7 @@ try {
     final.recap.activity.some((r) => r.reason === 'closed'),
     'Closed tab missing in recap',
   )
-  assert(final.recap.kept === (waitForPass ? 2 : 1) && final.recap.drifted > 0, 'Incorrect recap')
+  assert(final.recap.kept === 1 && final.recap.drifted > 0, 'Incorrect recap')
   assert(final.seenReport, 'Report unexpectedly re-enabled')
   report.decisions = ['keep', 'correct', 'close']
   const results = () => chrome.tabs.query({ url: chrome.runtime.getURL('result.html') })

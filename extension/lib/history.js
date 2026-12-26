@@ -5,7 +5,7 @@ const entertainment = new Set(
     ' ',
   ),
 )
-const mixed = new Set('youtube.com discord.com linkedin.com medium.com quora.com'.split(' '))
+const mixed = new Set('discord.com linkedin.com medium.com quora.com'.split(' '))
 const study = new Set(
   'coursera.org khanacademy.org wikipedia.org edx.org instructure.com classroom.google.com scholar.google.com brilliant.org chegg.com quizlet.com desmos.com stackoverflow.com'.split(
     ' ',

@@ -1,6 +1,6 @@
 # zeroin
 
-Choose a task and how much time you want to spend on it. If a browser tab takes you off task, zeroin pauses the countdown. You can close the tab, keep browsing for five minutes or correct the decision.
+Choose a task and how much time you want to spend on it. If a browser tab takes you off task, zeroin pauses the countdown. You can close the tab, keep browsing in that tab or correct the decision.
 
 ![The zeroin focus timer and pixel-art sunset](docs/zeroin-preview.jpg)
 
@@ -30,9 +30,9 @@ We tested on a MacBook Pro with an Apple M3 Pro (12 CPU cores, 18 GPU cores), 18
 3. Pin zeroin. The first time you open it, choose **Analyze my history** or **Skip to timer**.
 4. Enter a task, pick a duration and click **Start focus**. The timer keeps working when you close the popup.
 
-To turn on title checks, open **Settings → Model setup & accuracy test**. Chrome may need to download Gemini Nano. Start the download on the device you’ll use, then run **Test Gemini Nano**. If it’s unavailable, zeroin uses site labels. A generic YouTube page stays open by default.
+To turn on title checks, open **Settings → Model setup & accuracy test**. Chrome may need to download Gemini Nano. Start the download on the device you’ll use, then run **Test Gemini Nano**. If it’s unavailable, zeroin uses site labels. YouTube follows the same rules as other sites.
 
-If you already loaded this folder, click **Reload** on the zeroin card in `chrome://extensions` to pick up version 1.2.2.
+If you already loaded this folder, click **Reload** on the zeroin card in `chrome://extensions` to pick up version 1.3.0.
 
 ## Check what zeroin is doing
 
@@ -53,7 +53,7 @@ If you focus for 10 minutes, drift for 3 and then focus for another 15, you fini
 | ![History invitation](docs/welcome.jpg) | ![Sample visit counts](docs/report.jpg) | ![Paused countdown](docs/detour.jpg) |
 
 - **Close tab** closes the current page and checks the tab you return to.
-- **Keep visiting** or Escape hides the reminder for five minutes on that site in that tab. The countdown stays paused on unrelated pages. A relevant page resumes it.
+- **Keep visiting** or Escape remembers this site in the current tab until you close the tab or end the session. Returning to an off-task page shows a small notice. Click Dismiss or wait four seconds. Opening the same site in a new tab brings back the full prompt if the page is off task. The countdown stays paused on unrelated pages. A relevant page resumes it.
 - **This is on task** corrects the current decision for the rest of the session.
 - **End** opens a [results tab](docs/results.jpg). Finish a session or stop early to see focused and drifted time.
 
@@ -80,12 +80,12 @@ npm run build
 
 The preview runs on [127.0.0.1:5173](http://127.0.0.1:5173). The build writes `dist/zeroin.zip` and `dist/zeroin-demo.html`. Run `npm run art` to regenerate the artwork, [pixel logo](docs/zeroin.png) and [SVG](docs/zeroin.svg).
 
-For integration tests, set `CHROME_BIN` to a Chrome for Testing executable. The test starts a temporary browser profile and a local page. The history option grants access in that test copy only and seeds three synthetic visits. The optional mock supplies deterministic answers in the test copy. The expiry and reminder checks run for one and five minutes respectively.
+For integration tests, set `CHROME_BIN` to a Chrome for Testing executable. The test starts a temporary browser profile and a local page. The history option grants access in that test copy only and seeds three synthetic visits. The optional mock supplies deterministic answers in the test copy. The optional expiry check runs for one minute.
 
 ```sh
 npm run test:chrome
 TEST_HISTORY=1 TEST_EXPIRY=1 npm run test:chrome
-TEST_MODEL=mock TEST_PASS=1 npm run test:chrome
+TEST_MODEL=mock npm run test:chrome
 ```
 
 Read the [implementation plan](docs/implementation-plan.md), [research and verification notes](docs/research.md) and [privacy details](docs/privacy.md). DM Sans and Jersey 10 ship under the SIL Open Font License. The [assets folder](extension/assets/) includes both licenses.
