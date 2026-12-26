@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "zeroin — Focus timer",
+  "description": "Choose a task and a focus goal. zeroin pauses the timer when a tab takes you off task. Checks run on your device.",
+  "version": "1.1.0",
+  "minimum_chrome_version": "138",
+  "icons": {
+    "16": "assets/zero16.png",
+    "32": "assets/zero32.png",
+    "48": "assets/zero48.png",
+    "128": "assets/zero128.png"
+  },
+  "action": { "default_popup": "popup.html", "default_title": "zeroin — Focus timer" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["storage", "alarms", "scripting", "offscreen", "notifications"],
+  "optional_permissions": ["history"],
+  "host_permissions": ["https://*/*", "http://*/*"],
+  "incognito": "not_allowed",
+  "commands": {
+    "_execute_action": { "suggested_key": { "default": "Alt+Shift+F", "mac": "MacCtrl+Shift+F" } },
+    "pause-resume": { "description": "Pause or resume your focus timer" }
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'self'; base-uri 'none'"
+  }
+}
