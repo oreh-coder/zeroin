@@ -1,4 +1,3 @@
-import { readVideo } from './lib/video.js'
 import {
   restoreState,
   deadline,
@@ -130,25 +129,9 @@ async function analyze(s, info, ai, label) {
   const id = s.page.token
   if (inflight.has(id)) return
   inflight.add(id)
-  const input = { task: s.task, site: info.site, title: info.title, short: info.short }
+  const input = { task: s.task, site: info.site, title: info.title }
   let result, timer
   try {
-    if (ai && info.videoId) {
-      const metadata = await Promise.race([
-        chrome.scripting
-          .executeScript({
-            target: { tabId: info.tabId },
-            injectImmediately: true,
-            func: readVideo,
-            args: [info.videoId],
-          })
-          .then((rows) => rows[0]?.result)
-          .catch(() => null),
-        new Promise((resolve) => setTimeout(() => resolve(null), 220)),
-      ])
-      if (metadata) input.video = metadata
-      if (data.active?.page?.token !== id) return
-    }
     result = await Promise.race([
       engine({ action: 'check', id, input, ai, label }),
       new Promise((resolve) => {

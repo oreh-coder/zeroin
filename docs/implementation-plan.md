@@ -57,7 +57,7 @@ Under the timer, show the latest checks in **Activity log**. Update a single row
 
 On pages outside **Block first**, give the title 250 ms (up to 600 ms during repeated updates) to settle after navigation. Remove leading notification counts such as `(3)`. Give Gemini Nano up to three seconds to decide. Aim to show the reminder within five seconds. Measure that delay on the demo laptop.
 
-Use English tasks and page titles for the demo. Send the task, site, title and available YouTube video metadata to the on-device model. Use a fresh copy of the model session for each check. A Python tutorial can help with a programming assignment. A video of a python in a backyard probably won’t.
+Use English tasks and page titles for the demo. Send only the task, domain and tab title to the on-device model. Use a fresh copy of the model session for each check. A Python tutorial can help with a programming assignment. A video of a python in a backyard probably won’t.
 
 - `on_task` keeps the timer running.
 - `off_task` pauses it.

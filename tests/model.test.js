@@ -47,7 +47,14 @@ test('each cloned session gets the task, hostname and title only', async () => {
     for (let i = 0; i < 2; i++)
       assert.equal(
         await classify(
-          { task, site: 'youtube.com', title: 'funny cats', url: 'secret' },
+          {
+            task,
+            site: 'youtube.com',
+            title: 'funny cats',
+            url: 'secret',
+            video: { channel: 'private' },
+            short: true,
+          },
           AbortSignal.timeout(500),
         ),
         false,

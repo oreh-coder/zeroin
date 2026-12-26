@@ -1,4 +1,3 @@
-import { youtubeId } from './video.js'
 import { normalizeSite } from './history.js'
 import { startRow, endPending, updateRow } from './activity.js'
 import { defaultBlocks, matchesDomain, parseDomain } from './domains.js'
@@ -230,8 +229,6 @@ export async function describe(tab, session, blockFirst = defaultBlocks) {
     site,
     domainOnly,
     title,
-    videoId: youtubeId(u),
-    short: site === 'youtube.com' && u.pathname.startsWith('/shorts/'),
   }
 }
 const verdictKey = (p) => p.key + '|' + p.titleKey

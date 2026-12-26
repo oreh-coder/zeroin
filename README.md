@@ -13,7 +13,7 @@ Choose a task and how much time you want to spend on it. If a browser tab takes 
 
 To turn on title checks, open **Settings → Model setup & accuracy test**. Chrome may need to download Gemini Nano. Start the download on the device you’ll use, then run **Test Gemini Nano**. If it’s unavailable, zeroin uses site labels. A generic YouTube page stays open by default.
 
-If you already loaded this folder, click **Reload** on the zeroin card in `chrome://extensions` to pick up version 1.2.1.
+If you already loaded this folder, click **Reload** on the zeroin card in `chrome://extensions` to pick up version 1.2.2.
 
 ## Check what zeroin is doing
 

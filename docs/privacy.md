@@ -14,7 +14,7 @@ After the first invitation, zeroin queries history only when you open or refresh
 
 While the timer runs, zeroin checks the active tab in the focused window. Chrome can supply both the URL and title. For **Block first** sites, zeroin checks the hostname and skips the title entirely. The default rules cover `facebook.com`, `messenger.com` and their subdomains. Adding a web address saves just the domain. Remove individual rules in Settings.
 
-For other eligible pages, the on-device classifier receives the task, hostname and title when enabled. A separate request can use the task to write a reminder. For a YouTube video, zeroin can also read its public title, channel, genre and live status from the active page and pass them to Gemini Nano. Those fields stay in memory for the check. It does not read chat, comments, form entries, screenshots or audio.
+For other eligible pages, the on-device classifier receives the task, hostname and title when enabled. A separate request can use the task to write a reminder. The classifier uses no page content, channel names, video categories or live status.
 
 **Activity log** keeps up to 100 recent entries for the current session. Each entry contains a site name or a generic Chrome label, a decision and, when relevant, its source and a reason. It records foreground activity only while checks are running. A manual pause stops new entries. It never queries Chrome history. **Clear** removes the log from the session or recap and leaves counters, passes and site labels alone.
 

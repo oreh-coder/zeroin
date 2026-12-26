@@ -250,19 +250,18 @@ test('log is capped, local to the session, contains no title, URL or tab id and 
   assert.equal(state.recap, null)
 })
 
-test('only individual YouTube videos get metadata and Block first bypasses extraction', async () => {
+test('video navigation exposes no video metadata to the classifier', async () => {
   const state = start()
   for (const path of ['/watch?v=example1234', '/shorts/example1234', '/live/example1234']) {
     const info = await check(state, page('www.youtube.com', path))
-    assert.equal(info.videoId, 'example1234')
-    visit(state, info)
-    assert.ok(!JSON.stringify(state).includes('example1234'))
+    assert.deepEqual(Object.keys(info).sort(), [
+      'domainOnly',
+      'key',
+      'site',
+      'tabId',
+      'title',
+      'titleKey',
+    ])
+    assert.ok(!JSON.stringify(info).includes('example1234'))
   }
-  assert.equal((await check(state, page('youtube.com', '/'))).videoId, null)
-  assert.equal(
-    (await check(state, page('youtube.com.example.org', '/watch?v=example1234'))).videoId,
-    null,
-  )
-  command(state, { action: 'blockDomain', host: 'youtube.com' })
-  assert.equal((await check(state, page('youtube.com', '/watch?v=example1234'))).videoId, undefined)
 })
