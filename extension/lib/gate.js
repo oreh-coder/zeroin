@@ -31,16 +31,15 @@ export async function showGate({ token, task, site, remainingMs, source, art, nu
     dialog::backdrop{background:rgba(52,18,43,.65);backdrop-filter:blur(8px)}
     section{padding:20px 24px 14px}
     img{width:100%;height:116px;object-fit:cover;object-position:center 76%;display:block;image-rendering:pixelated}
-    h2{font-size:26px;font-weight:800;letter-spacing:-1px;line-height:1.2;margin:10px 0}
+    h2{font-size:26px;font-weight:800;letter-spacing:-.025em;line-height:1.2;margin:10px 0}
     p{margin:0 auto 5px;color:#74525e;font-size:14px;overflow-wrap:anywhere}
     strong{color:#3b2331;display:block;font-size:18px;overflow-wrap:anywhere;margin:2px auto 10px}
     small{font-size:12px;color:#85445b;font-weight:650;overflow-wrap:anywhere}
     footer{display:flex;gap:10px;margin-top:16px}
     .meta{font-size:13px;margin-top:8px}
-    button{flex:1;border:1.5px solid #e2cbd2;background:transparent;font:inherit;letter-spacing:-.3px;
+    button{flex:1;border:1.5px solid #e2cbd2;background:transparent;font:inherit;letter-spacing:-.005em;
       font-weight:650;color:inherit;cursor:pointer;min-height:46px;border-radius:12px;padding:6px}
     .close{color:white;background:#bf2d65;border-color:#a22252}
-    .correct{border:0;font-size:13px;color:#941d4d;min-height:40px;margin-top:4px;text-decoration:underline;text-underline-offset:3px}
     button:hover{filter:brightness(.91);background-color:#ffe3ec}.close:hover{background:#a51e53}
     button:focus-visible{outline:3px solid #d63871;outline-offset:2px}
     @media(max-height:480px){img{display:none}}
@@ -67,7 +66,7 @@ export async function showGate({ token, task, site, remainingMs, source, art, nu
       '  ·  ' +
       site,
   )
-  const title = el('h2', section, nudge || 'Is this part of your task?')
+  const title = el('h2', section, nudge || 'Ready to get back to your task?')
   title.id = 'prompt-title'
   el('p', section, 'You’re working on')
   el('strong', section, task)
@@ -77,8 +76,7 @@ export async function showGate({ token, task, site, remainingMs, source, art, nu
   const row = el('footer', section)
   const close = el('button', row, 'Close tab', 'close')
   const keep = el('button', row, 'Keep visiting')
-  el('p', section, 'Keep visiting applies to this site in this tab. Your timer stays paused.', 'meta')
-  const correct = el('button', section, 'This is on task', 'correct')
+  el('p', section, 'Keep visiting applies only to this tab. Your timer stays paused.', 'meta')
   const previous = document.activeElement
   document.documentElement.append(host)
   try {
@@ -149,7 +147,6 @@ export async function showGate({ token, task, site, remainingMs, source, art, nu
   for (const [button, choice] of [
     [close, 'close'],
     [keep, 'keep'],
-    [correct, 'correct'],
   ]) {
     button.addEventListener('click', (e) => {
       if (e.isTrusted) handle(choice)

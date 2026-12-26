@@ -12,7 +12,7 @@ After the first invitation, zeroin queries history only when you open or refresh
 
 ## Focus sessions
 
-While the timer runs, zeroin checks the active tab in the focused window. Chrome can supply both the URL and title. For **Block first** sites, zeroin checks the hostname and skips the title entirely. The default rules cover `facebook.com`, `messenger.com` and their subdomains. Adding a web address saves just the domain. Remove individual rules in Settings.
+While the timer runs, zeroin checks the active tab in the focused window. Chrome can supply both the URL and title. For **Block first** sites, zeroin checks the hostname and skips the title entirely. The default rules cover `facebook.com`, `messenger.com`, `youtube.com` and their subdomains. Adding a web address saves just the domain. Remove individual rules in Settings.
 
 For other eligible pages, the on-device classifier receives the task, hostname and title when enabled. A separate request can use the task to write a reminder. The classifier uses no page content, channel names, video categories or live status.
 

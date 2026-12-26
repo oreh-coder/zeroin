@@ -12,13 +12,12 @@ Rosen, Carrier and Cheever observed 263 participants at home for 15 minutes. The
 | --- | --- |
 | What do I repeatedly open? | Offer a frequency report before the first session. Count actual Chrome history visits, including visits outside sessions. Let people edit the labels. |
 | What am I working on now? | One free-text goal, a 25-minute default, three presets and a custom control. Keep the countdown visible on the toolbar after closing the popup. |
-| Does this tab help with that goal? | Check the domain against Block first. On other sites, use the active page title to distinguish a lecture from entertainment. Offer a correction. |
+| Does this tab help with that goal? | Check the domain against Block first. On other sites, use the active page title to distinguish a lecture from entertainment. |
 | Did zeroin check that tab? | Show the site and decision in a short list under the timer. Let people expand a row to see the decision source. Show skip reasons inline. |
 
 ## Why these controls?
 
 - **Keep both choices visible.** A field study and controlled experiment on one sec found that offering a way to abandon opening an app was particularly influential. A message alone had less support. That work concerned smartphone use. Here, Close tab and Keep visiting are both available immediately. A generated sentence can arrive later. There is no forced wait. [PNAS study](https://pubmed.ncbi.nlm.nih.gov/36795756/)
-- **Distinguish an exception from a mistake.** Keep visiting accepts a detour. This is on task corrects the current classification and removes that detour. Keep visiting replaces the prompt with a four-second notice on later off-task visits in the same tab. The timer can still resume on a useful video. A correction applies to that URL and title for the session. On a Block first site it applies to the page regardless of title. This follows guidance on recovering from AI errors. [Google PAIR](https://pair.withgoogle.com/guidebook-v2/chapter/errors-failing/)
 - **Support keyboard use.** The native modal initially focuses the question so an in-progress Enter keystroke does not immediately close a tab. Tab reaches the actions. Escape permits the visit, and the dialog restores focus when possible. [WAI-ARIA dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
 - **Fit a small surface.** Chrome limits action popups to 800 by 600 pixels. The popup is 400 pixels wide. Long lists scroll internally. A single illustrated window and a large numeral display anchor the timer. Reduced motion settings stop the animated stars. [Chrome action API](https://developer.chrome.com/docs/extensions/reference/api/action)
 

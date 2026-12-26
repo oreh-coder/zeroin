@@ -10,12 +10,22 @@ export const initial = () => ({
   recap: null,
   labels: {},
   blockFirst: [...defaultBlocks],
+  blockDefaultsVersion: 2,
 })
 
 // Older installs stored a wall-clock deadline. Carry the unused portion forward.
 export function restoreState(saved, now = Date.now()) {
   const state = saved ?? initial()
   state.blockFirst ??= [...defaultBlocks]
+  if ((state.blockDefaultsVersion ?? 1) < 2) {
+    // Upgrade the original preset once. Leave custom lists alone.
+    if (
+      state.blockFirst.length === 2 &&
+      ['facebook.com', 'messenger.com'].every((d) => state.blockFirst.includes(d))
+    )
+      state.blockFirst.push('youtube.com')
+    state.blockDefaultsVersion = 2
+  }
   const s = state.active
   if (s) s.activity ??= []
   if (s && !s.mode) {
@@ -357,16 +367,10 @@ export function decide(state, token, choice, now = Date.now()) {
     p.token !== token ||
     p.choice ||
     p.verdict !== false ||
-    !['keep', 'correct', 'close'].includes(choice)
+    !['keep', 'close'].includes(choice)
   )
     return false
-  if (choice === 'correct') {
-    undoDrift(s, now)
-    p.verdict = true
-    p.source = 'user'
-    s.verdicts[verdictKey(p)] = { verdict: true, source: 'user' }
-    updateRow(s, 'corrected')
-  } else if (choice === 'keep') {
+  if (choice === 'keep') {
     s.passes[passKey(p)] = true
     s.counts.kept++
     updateRow(s, 'kept', p.reason)

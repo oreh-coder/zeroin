@@ -38,6 +38,7 @@ body {
     system-ui,
     sans-serif;
   margin: 0;
+  font-kerning: normal;
   -webkit-font-smoothing: antialiased;
 }
 button,
@@ -97,14 +98,14 @@ h3 {
   margin: 0;
 }
 h1 {
-  font-size: 25px;
+  font-size: 24px;
   font-weight: 800;
-  letter-spacing: -1px;
+  letter-spacing: -0.025em;
   line-height: 1.2;
 }
 h2 {
   font-size: 18px;
-  letter-spacing: -0.55px;
+  letter-spacing: -0.015em;
 }
 p {
   color: var(--muted);
@@ -135,18 +136,19 @@ header {
 }
 .brand {
   gap: 7px;
-  font-size: 24px;
-  font-weight: 850;
-  letter-spacing: -1.45px;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.032em;
 }
 .brand .audience {
   white-space: nowrap;
   font-size: 13px;
   line-height: 1;
-  font-weight: 600;
-  letter-spacing: -0.2px;
+  font-weight: 500;
+  letter-spacing: normal;
   color: var(--dark);
-  margin-top: 6px;
+  margin-top: 0.4em;
 }
 .brand img {
   width: 32px;
@@ -173,7 +175,7 @@ header > .row {
 }
 header h1 {
   font-size: 21px;
-  letter-spacing: -0.75px;
+  letter-spacing: -0.02em;
 }
 .scenery {
   position: relative;
@@ -339,7 +341,7 @@ input[type='number']:focus {
   min-height: 48px;
   width: 100%;
   border-radius: 12px;
-  letter-spacing: -0.2px;
+  letter-spacing: -0.005em;
   font-size: 15px;
   padding: 0 16px;
 }
@@ -347,7 +349,7 @@ input[type='number']:focus {
   background: var(--rose);
   color: #fff;
   font-size: 16px;
-  font-weight: 730;
+  font-weight: 700;
   box-shadow: 0 3px 0 #8e1d47;
   min-height: 49px;
 }
@@ -362,7 +364,7 @@ input[type='number']:focus {
 .foot {
   margin: 19px auto 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 .foot button {
   font-weight: 600;
@@ -444,7 +446,7 @@ input[type='number']:focus {
   max-width: 326px;
 }
 .intro .hint {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
   align-items: flex-start;
   text-align: left;
@@ -598,7 +600,7 @@ input[type='number']:focus {
 }
 .meter small {
   white-space: nowrap;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   font-weight: 600;
 }
@@ -648,22 +650,22 @@ input[type='number']:focus {
 .totals {
   background: #ffe4eb;
   border-radius: 14px;
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
   padding: 14px 12px;
-  justify-content: space-around;
   text-align: center;
   margin: 0 0 17px;
 }
 .totals b {
   display: block;
-  font-size: 23px;
+  font-variant-numeric: tabular-nums;
   font-weight: 800;
-  letter-spacing: -0.9px;
+  letter-spacing: -0.015em;
   color: var(--dark);
 }
 .totals span {
-  font-size: 12px;
+  font-size: 13px;
   color: #83455c;
   font-weight: 600;
 }
@@ -674,7 +676,7 @@ input[type='number']:focus {
 }
 .note {
   margin: 11px 0 15px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .recap {
   text-align: center;
@@ -902,9 +904,9 @@ input[type='number']:focus {
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: -0.18px;
+  letter-spacing: normal;
 }
 .outcome {
   display: inline-flex;
@@ -938,7 +940,7 @@ input[type='number']:focus {
 }
 .no-activity,
 .log-source {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   padding: 0 4px 6px;
 }
@@ -1012,11 +1014,11 @@ input[type='number']:focus {
     padding-inline: 12px;
   }
   .brand {
-    font-size: 21px;
+    font-size: 23px;
     gap: 6px;
   }
   .brand .audience {
-    font-size: 11px;
+    font-size: 12px;
     margin-top: 4px;
   }
   .brand img {
@@ -1048,7 +1050,7 @@ input[type='number']:focus {
     text-align: right;
   }
   .log-site {
-    font-size: 12px;
+    font-size: 13px;
   }
   .recap .primary {
     font-size: 14px;

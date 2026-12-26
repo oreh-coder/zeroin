@@ -101,7 +101,7 @@ test('discard stale results, stale close requests and paused checks', () => {
   assert.equal(check(state, false, 3000), false)
   assert.equal(state.active.counts.drifts, 0)
 })
-test('correction reassigns the current interval and persists for this page and title only', () => {
+test('a removed correction action cannot turn a detour into focus', () => {
   const state = start()
   visit(state, page(), 1000)
   check(state, true, 1000)
@@ -109,13 +109,9 @@ test('correction reassigns the current interval and persists for this page and t
   visit(state, page('1', 'b'), 2000)
   check(state, false, 2000)
   assert.equal(state.active.counts.visits, 1)
-  assert.ok(choose(state, 'correct', 4000))
-  assert.equal(choose(state, 'keep', 4000), false)
-  visit(state, null, 4500)
-  assert.equal(visit(state, page('1', 'b'), 5000), false)
-  assert.equal(state.active.page.source, 'user')
-  command(state, { action: 'finish' }, 6000)
-  assert.deepEqual([state.recap.focused, state.recap.drifted, state.recap.drifts], [5000, 0, 0])
+  assert.equal(choose(state, 'correct', 4000), false)
+  assert.ok(choose(state, 'keep', 4000))
+  assert.equal(state.active.mode, 'drift')
 })
 test('Keep visiting stays in one tab for the session', () => {
   const state = start()
@@ -195,7 +191,8 @@ test('switching Gemini off clears model decisions but remembers a manual correct
   const state = start()
   visit(state, page('A'), 1000)
   check(state, false, 1100)
-  choose(state, 'correct', 1200)
+  // Simulate a saved correction from an earlier version.
+  state.active.verdicts['A|a'] = { verdict: true, source: 'user' }
   visit(state, page('B'), 1300)
   check(state, true, 1400)
   command(state, { action: 'setting', name: 'ai', value: false }, 1500)
@@ -219,24 +216,24 @@ test('navigation keys ignore fragments and counts, and never persist raw URLs or
     url: 'https://www.youtube.com/watch?v=xyz&t=2',
     title: '(2) Lecture 1 - YouTube',
   }
-  const a = await describe(tab, state.active)
+  const a = await describe(tab, state.active, [])
   assert.equal(a.title, 'Lecture 1 - YouTube')
   assert.equal(
-    (await describe({ ...tab, url: tab.url + '&utm_source=abc#/value' }, state.active)).key,
+    (await describe({ ...tab, url: tab.url + '&utm_source=abc#/value' }, state.active, [])).key,
     a.key,
   )
   assert.notEqual(
-    (await describe({ ...tab, url: 'https://www.youtube.com/watch?v=22' }, state.active)).key,
+    (await describe({ ...tab, url: 'https://www.youtube.com/watch?v=22' }, state.active, [])).key,
     a.key,
   )
-  assert.equal(await describe({ ...tab, incognito: true }, state.active), null)
+  assert.equal(await describe({ ...tab, incognito: true }, state.active, []), null)
   for (const url of [
     'chrome://settings',
     'file:///a',
     'https://chromewebstore.google.com/',
     'chrome-extension://example/popup.html',
   ])
-    assert.equal(await describe({ ...tab, url }, state.active), null)
+    assert.equal(await describe({ ...tab, url }, state.active, []), null)
   visit(state, a, 1000)
   check(state, true, 1000)
   assert.doesNotMatch(JSON.stringify(state), /Lecture|watch\?|xyz/)

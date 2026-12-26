@@ -1,6 +1,6 @@
 # zeroin
 
-Choose a task and how much time you want to spend on it. If a browser tab takes you off task, zeroin pauses the countdown. You can close the tab, keep browsing in that tab or correct the decision.
+Choose a task and how much time you want to spend on it. If a browser tab takes you off task, zeroin pauses the countdown. You can close the tab or keep browsing with the timer paused.
 
 [Download zeroin for Chrome](https://github.com/oreh-coder/zeroin/releases/latest/download/zeroin.zip) · [Installation guide](#install-in-chrome)
 
@@ -44,7 +44,7 @@ To turn on title checks, open **Settings → Model setup & accuracy test**. Chro
 
 During a session, **Activity log** shows the most recent tab, page or video first. Each row shows the site and decision. Click the row to see how zeroin decided. A skipped check shows its reason right away. The log holds up to 100 entries and stays with the session recap. **Clear** removes those entries without changing the timer or site report.
 
-In **Settings → Block first**, add a domain or paste a web address. Only the domain is saved. Facebook and Messenger start on the list. When you visit a listed site or one of its subdomains, zeroin shows the reminder without waiting for a title or asking Gemini to classify the page. Removing a domain restores the usual title and site-label checks. A site marked Entertainment can still trigger a reminder if the title check is inconclusive.
+In **Settings → Block first**, add a domain or paste a web address. Only the domain is saved. Facebook, Messenger and YouTube are on the list by default. Remove YouTube if you want Gemini Nano to check each video title. When you visit a listed site or one of its subdomains, zeroin shows the reminder without waiting for a title or asking Gemini to classify the page. Removing a domain restores the usual title and site-label checks. A site marked Entertainment can still trigger a reminder if the title check is inconclusive.
 
 | During focus | Edit domains | Domain reminder |
 | --- | --- | --- |
@@ -60,7 +60,6 @@ If you focus for 10 minutes, drift for 3 and then focus for another 15, you fini
 
 - **Close tab** closes the current page and checks the tab you return to.
 - **Keep visiting** or Escape remembers this site in the current tab until you close the tab or end the session. Returning to an off-task page shows a small notice. Click Dismiss or wait four seconds. Opening the same site in a new tab brings back the full prompt if the page is off task. The countdown stays paused on unrelated pages. A relevant page resumes it.
-- **This is on task** corrects the current decision for the rest of the session.
 - **End** opens a [results tab](docs/results.jpg). Finish a session or stop early to see focused and drifted time.
 
 The chart button opens the 30-day report. It ranks sites by visit frequency, including visits outside focus sessions. Edit a label to change the Entertainment filter and how zeroin handles uncertain titles. You can revoke history access in Settings.
@@ -69,7 +68,7 @@ Open the popup with Alt+Shift+F or Control+Shift+F on macOS when available. Assi
 
 ## Try the demo
 
-Open `dist/zeroin-demo.html` after building, or use the local preview. Enter “homework math” and choose **1 min**. Switch from **Calculus lecture** to **Funny Short**. Choose **Keep visiting** and try **Next Short**, then return to the lecture. Try **Facebook** and **Messenger** to see domain checks. **New tab** shows a skipped check. Open a row in the activity log to see the source.
+Open `dist/zeroin-demo.html` after building, or use the local preview. Remove YouTube from **Settings → Block first**. Enter “homework math” and choose **1 min**. Switch from **Calculus lecture** to **Funny Short**. Choose **Keep visiting** and try **Next Short**, then return to the lecture. Try **Facebook** and **Messenger** to see domain checks. **New tab** shows a skipped check. Open a row in the activity log to see the source.
 
 The standalone demo uses sample visits and scripted tab decisions. It doesn’t access Chrome history or close real tabs. To test the installed extension with Gemini Nano, open [a calculus lecture](https://www.youtube.com/watch?v=WUvTyaaNkzM) and [a funny animal video](https://www.youtube.com/watch?v=30cHKnzZtOk) in separate tabs.
 

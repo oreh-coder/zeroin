@@ -1,4 +1,4 @@
-export const defaultBlocks = ['facebook.com', 'messenger.com']
+export const defaultBlocks = ['facebook.com', 'messenger.com', 'youtube.com']
 
 // Accept a pasted web address but keep only the domain. Rules include subdomains.
 export function parseDomain(value) {
