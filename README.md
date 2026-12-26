@@ -4,9 +4,9 @@ Choose a task and how much time you want to spend on it. If a browser tab takes 
 
 [Download zeroin for Chrome](https://github.com/oreh-coder/zeroin/releases/latest/download/zeroin.zip) · [Installation guide](#install-in-chrome)
 
-![The zeroin timer set for 25 minutes of calculus homework](docs/zeroin-preview.jpg)
+![The zeroin timer set for 25 minutes of calculus homework](docs/zeroin-preview.png)
 
-*These screenshots show the [interactive demo](#try-the-demo), which uses sample visits and simulated checks.*
+*The illustrations use the same UI components as the [interactive demo](#try-the-demo), with sample visits and simulated checks.*
 
 ## Gemini Nano benchmark
 
@@ -50,7 +50,7 @@ In **Settings → Block first**, add a domain or paste a web address. Only the d
 
 | During focus | Edit domains | Domain reminder |
 | --- | --- | --- |
-| ![Newest decisions first](docs/activity.jpg) | ![Block first settings](docs/block-first.jpg) | ![Facebook reminder](docs/block-domain.jpg) |
+| ![Newest decisions first](docs/activity.png) | ![Block first settings](docs/block-first.png) | ![Facebook reminder](docs/block-domain.png) |
 
 ## How time adds up
 
@@ -58,12 +58,12 @@ If you focus for 10 minutes, drift for 3 and then focus for another 15, you fini
 
 | First use | Optional history report | Off-task tab |
 | --- | --- | --- |
-| ![History invitation](docs/welcome.jpg) | ![Sample visit counts](docs/report.jpg) | ![YouTube reminder with Close tab, Keep visiting and This is on task](docs/detour.jpg) |
+| ![History invitation](docs/welcome.png) | ![Sample visit counts](docs/report.png) | ![YouTube reminder with Close tab, Keep visiting and This is on task](docs/detour.png) |
 
 - **Close tab** closes the current page and checks the tab you return to.
 - **Keep visiting** or Escape remembers this site in the current tab until you close the tab or end the session. Returning to an off-task page shows a small notice. Click Dismiss or wait four seconds. Opening the same site in a new tab brings back the full prompt if the page is off task. The countdown stays paused on unrelated pages. A relevant page resumes it.
 - **This is on task** resumes the timer and counts the mistaken pause as focused time. For the rest of the session, zeroin remembers that page. If you switch to another video, zeroin checks it separately.
-- **End** opens a [results tab](docs/results.jpg). Finish a session or stop early to see focused and drifted time.
+- **End** opens a [results tab](docs/results.png). Finish a session or stop early to see focused and drifted time.
 
 The chart button opens the 30-day report. It ranks sites by visit frequency, including visits outside focus sessions. Edit a label to change the Entertainment filter and how zeroin handles uncertain titles. You can revoke history access in Settings.
 
@@ -87,6 +87,8 @@ npm run build
 ```
 
 The preview runs on [127.0.0.1:5173](http://127.0.0.1:5173). The build writes `dist/zeroin.zip` and `dist/zeroin-demo.html`. Run `npm run art` to regenerate the artwork, [pixel logo](docs/zeroin.png) and [SVG](docs/zeroin.svg).
+
+Run `npm run docs:render` to rebuild the eight README images from the UI source. The script prints each layout to a temporary PDF and renders a 3× PNG with Poppler’s `pdftocairo`. Set `CHROME_BIN` if Chrome or Chromium is installed in a custom location. Install Rethink Sans VN locally to match the lettering.
 
 For integration tests, set `CHROME_BIN` to a Chrome for Testing executable. The test starts a temporary browser profile and a local page. The history option grants access in that test copy only and seeds three synthetic visits. The optional mock supplies deterministic answers in the test copy. The optional expiry check runs for one minute.
 

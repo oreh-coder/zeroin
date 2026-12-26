@@ -10,7 +10,8 @@
     "build": "node scripts/package.js",
     "art": "node scripts/landscape.js && node scripts/logo.js",
     "test:chrome": "node scripts/chrome-smoke.js",
-    "format": "prettier --write extension scripts tests *.html *.js *.css"
+    "format": "prettier --write extension scripts tests *.html *.js *.css",
+    "docs:render": "node scripts/render-readme.js"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
