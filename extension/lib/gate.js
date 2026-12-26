@@ -22,25 +22,25 @@ export async function showGate({ token, task, site, remainingMs, source, art, nu
     root,
     `
     *{box-sizing:border-box}
-    dialog{border:2px solid #28233c;background:#fffaf1;color:#28233c;
-      padding:0;border-radius:22px;pointer-events:auto;text-align:center;box-shadow:0 7px 0 #29223e;
+    dialog{border:2px solid #3b2331;background:#fffaf1;color:#3b2331;
+      padding:0;border-radius:22px;pointer-events:auto;text-align:center;box-shadow:0 7px 0 #472338;
       width:min(400px,92vw);max-height:94vh;font:15px/1.45 system-ui,sans-serif;margin:auto;overflow:auto;
       color-scheme:light}
-    dialog::backdrop{background:rgba(28,22,51,.69);backdrop-filter:blur(8px)}
+    dialog::backdrop{background:rgba(52,18,43,.65);backdrop-filter:blur(8px)}
     section{padding:20px 24px 14px}
     img{width:100%;height:116px;object-fit:cover;object-position:center 76%;display:block;image-rendering:pixelated}
     h2{font-size:26px;font-weight:800;letter-spacing:-1px;line-height:1.2;margin:10px 0}
-    p{margin:0 auto 5px;color:#615b72;font-size:14px;overflow-wrap:anywhere}
-    strong{color:#28233c;display:block;font-size:18px;overflow-wrap:anywhere;margin:2px auto 10px}
-    small{font-size:12px;color:#67598b;font-weight:650;overflow-wrap:anywhere}
+    p{margin:0 auto 5px;color:#74525e;font-size:14px;overflow-wrap:anywhere}
+    strong{color:#3b2331;display:block;font-size:18px;overflow-wrap:anywhere;margin:2px auto 10px}
+    small{font-size:12px;color:#85445b;font-weight:650;overflow-wrap:anywhere}
     footer{display:flex;gap:10px;margin-top:16px}
     .meta{font-size:13px;margin-top:8px}
-    button{flex:1;border:1.5px solid #d6cede;background:transparent;font:inherit;letter-spacing:-.3px;
+    button{flex:1;border:1.5px solid #e2cbd2;background:transparent;font:inherit;letter-spacing:-.3px;
       font-weight:650;color:inherit;cursor:pointer;min-height:46px;border-radius:12px;padding:6px}
-    .close{color:white;background:#6744cb;border-color:#5135a5}
-    .correct{border:0;font-size:13px;color:#6243b1;min-height:40px;margin-top:4px;text-decoration:underline;text-underline-offset:3px}
-    button:hover{filter:brightness(.91);background-color:#eee8ff}.close:hover{background:#5b38bc}
-    button:focus-visible{outline:3px solid #d97449;outline-offset:2px}
+    .close{color:white;background:#bf2d65;border-color:#a22252}
+    .correct{border:0;font-size:13px;color:#941d4d;min-height:40px;margin-top:4px;text-decoration:underline;text-underline-offset:3px}
+    button:hover{filter:brightness(.91);background-color:#ffe3ec}.close:hover{background:#a51e53}
+    button:focus-visible{outline:3px solid #d63871;outline-offset:2px}
     @media(max-height:480px){img{display:none}}
   `,
   )

@@ -106,11 +106,11 @@ function lake(y, base, shine, xx) {
 // The popup's sunset. Clear sky high in the centre leaves space for the timer.
 init(192, 102)
 sky([
-  [0, '9484ed'],
-  [26, 'dcadf7'],
-  [51, 'ffc3ba'],
-  [69, 'ffbc86'],
-  [102, 'ffebaa'],
+  [0, 'ee88b0'],
+  [26, 'ffb2cb'],
+  [51, 'ffd3bb'],
+  [69, 'ffb681'],
+  [102, 'ffe497'],
 ])
 for (let i = 0; i < 53; i++) rect(int(W), int(50), 1, 1, 'ffe4cf')
 for (let [x, y] of [
@@ -134,7 +134,7 @@ for (const [x, y, r] of [
   [108, 57, 4],
   [9, 60, 8],
 ]) {
-  cloud(x, y, r, 'ffe3cf', 'ffc2c1', 'f7abc4')
+  cloud(x, y, r, 'fff1da', 'ffccd1', 'f59cb6')
 }
 ridge(
   [
@@ -149,7 +149,7 @@ ridge(
     [175, 61],
     [192, 51],
   ],
-  'c084b2',
+  'e285a5',
 )
 ridge(
   [
@@ -164,7 +164,7 @@ ridge(
     [158, 66],
     [192, 54],
   ],
-  '936fae',
+  'bc6892',
 )
 ridge(
   [
@@ -177,11 +177,11 @@ ridge(
     [151, 64],
     [192, 60],
   ],
-  '66599c',
+  '8f5383',
   1,
   3,
 )
-lake(72, '7762a3', 'f2a7b5', 96)
+lake(72, 'a95581', 'ffb0ad', 96)
 for (let i = 0; i < 9; i++) rect(96 - int(10), 72 + i, 2 + int(12), 1, 'ffdf9c')
 ridge(
   [
@@ -193,7 +193,7 @@ ridge(
     [132, 78],
     [192, 61],
   ],
-  '493e83',
+  '683c6a',
   1,
   6,
 )
@@ -207,11 +207,11 @@ ridge(
     [165, 74],
     [192, 59],
   ],
-  '302b59',
+  '46294f',
   1,
   8,
 )
-const navy = '251f42'
+const navy = '311d39'
 for (let i = 0; i < 18; i++) {
   pine(int(38), 87, 12 + int(20), navy)
   pine(W - int(24), 84, 14 + int(20), navy)
@@ -222,8 +222,8 @@ for (const [x, y] of [
   [58, 39],
   [133, 48],
 ])
-  sprite(x, y, ['x...x', '.x.x.', '..x..'], { x: '654879' })
-rect(0, 87, W, 15, '211c39')
+  sprite(x, y, ['x...x', '.x.x.', '..x..'], { x: '914165' })
+rect(0, 87, W, 15, '2f1d34')
 rect(0, 88, W, 2, 'ba7381')
 rect(0, 90, W, 3, '804966')
 rect(0, 94, W, 1, '4f3356')
@@ -234,8 +234,8 @@ function book(x, y, w, c) {
   rect(x + 1, y + 1, w - 2, 4, c)
   rect(x + 3, y + 2, w - 4, 2, 'ffd4ad')
 }
-book(26, 83, 27, '8761ce')
-book(29, 78, 25, 'ee8965')
+book(26, 83, 27, 'c25189')
+book(29, 78, 25, 'fa8d7f')
 sprite(
   35,
   67,
@@ -302,7 +302,7 @@ sprite(
     '.xxxxxxxxxxxxxxxxx.',
     '..xxxxxxxxxxxxxxx..',
   ],
-  { x: '1c1933' },
+  { x: '24192e' },
 )
 for (const [x, y, w] of [
   [140, 59, 2],
@@ -322,32 +322,32 @@ for (const [x, y, w] of [
   [138, 83, 1],
 ])
   rect(x, y, w, 1, 'ffac7e')
-rect(142, 72, 11, 2, 'e1685c')
-rect(142, 72, 5, 1, 'ffaa71')
+rect(142, 72, 11, 2, 'ee4d82')
+rect(142, 72, 5, 1, 'ffadad')
 for (let i = 0; i < 23; i++)
-  ellipse(154 + i, 86 + Math.round(Math.sin(i / 6) * 3) - Math.max(0, i - 19) * 2, 2, 2, '1c1933')
+  ellipse(154 + i, 86 + Math.round(Math.sin(i / 6) * 3) - Math.max(0, i - 19) * 2, 2, 2, '24192e')
 save('extension/assets/dusk')
 // Wide, darker companion scene for the standalone demo
 init(640, 396)
 sky([
-  [0, '242048'],
-  [90, '423777'],
-  [170, '7152a4'],
-  [235, 'b476b5'],
-  [274, 'f59391'],
-  [304, 'ffb580'],
-  [396, '352958'],
+  [0, '54213f'],
+  [90, '96436a'],
+  [170, 'cf6591'],
+  [235, 'f497ae'],
+  [274, 'ffb1a3'],
+  [304, 'ffbc91'],
+  [396, '603458'],
 ])
 for (let i = 0; i < 460; i++) {
   const x = int(W),
     y = int(233)
   if (i % 18 === 0) star(x, y, 'ffe2af', 1 + int(2))
-  else rect(x, y, 1, 1, i % 3 ? 'b29fda' : 'ffdcc1')
+  else rect(x, y, 1, 1, i % 3 ? 'ffbad1' : 'ffdcc1')
 }
 ellipse(466, 88, 18, 18, 'ffe6b0')
-ellipse(473, 81, 17, 17, '423777')
-for (let i = 0; i < 21; i++) cloud(int(W), 172 + int(104), 8 + int(22), 'f9a89f', 'd986aa', 'b470a5')
-for (let i = 0; i < 6; i++) cloud(int(W), 133 + int(39), 5 + int(18), 'ae77c3', '9567b3', '845bae')
+ellipse(473, 81, 17, 17, '96436a')
+for (let i = 0; i < 21; i++) cloud(int(W), 172 + int(104), 8 + int(22), 'ffe0bf', 'ffa7b3', 'de759b')
+for (let i = 0; i < 6; i++) cloud(int(W), 133 + int(39), 5 + int(18), 'f897b4', 'e680a3', 'c26692')
 ridge(
   [
     [0, 221],
@@ -362,7 +362,7 @@ ridge(
     [550, 237],
     [640, 192],
   ],
-  '81559b',
+  'ad5983',
   3,
 )
 ridge(
@@ -378,7 +378,7 @@ ridge(
     [580, 229],
     [640, 266],
   ],
-  '5d4589',
+  '814572',
   3,
   6,
 )
@@ -391,11 +391,11 @@ ridge(
     [520, 265],
     [640, 239],
   ],
-  '463670',
+  '633465',
   2,
   8,
 )
-lake(288, '4d3b77', 'ba74ab', 465)
+lake(288, '643961', 'ef93a9', 465)
 ridge(
   [
     [0, 247],
@@ -406,7 +406,7 @@ ridge(
     [552, 303],
     [640, 247],
   ],
-  '342a60',
+  '4a274c',
   1,
   16,
 )
@@ -418,12 +418,12 @@ ridge(
     [480, 346],
     [640, 288],
   ],
-  '251f48',
+  '37203d',
   2,
   26,
 )
 for (let i = 0; i < 165; i++) {
   const x = int(W)
-  pine(x, 395, 25 + int(29) + Math.pow(Math.abs(x - 320) / 320, 3) * 122, '1a1836')
+  pine(x, 395, 25 + int(29) + Math.pow(Math.abs(x - 320) / 320, 3) * 122, '25162e')
 }
 save('extension/assets/landscape')

@@ -3,9 +3,9 @@
   margin: 20px auto 0;
   padding: 13px;
   border-radius: 18px;
-  background: #28233cf0;
+  background: #411d32f2;
   color: white;
-  box-shadow: 0 3px 0 #1d1733;
+  box-shadow: 0 3px 0 #321025;
 }
 .demo-title {
   display: flex;
@@ -13,7 +13,7 @@
   justify-content: center;
   gap: 6px;
   font-size: 13px;
-  color: #efe6ff;
+  color: #ffebef;
   margin: 0 0 10px;
   font-weight: 700;
 }
@@ -23,7 +23,7 @@
   justify-content: center;
 }
 .choices button {
-  background: #463964;
+  background: #723954;
   padding: 9px 10px;
   border-radius: 9px;
   font-size: 13px;
@@ -31,6 +31,6 @@
 }
 .choices button[aria-pressed='true'],
 .choices button:hover {
-  background: #efe9ff;
-  color: #452e91;
+  background: #ffe4ec;
+  color: #921e4d;
 }

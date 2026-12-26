@@ -1,6 +1,7 @@
 import { labels, remaining, totals, passUntil } from './state.js'
 import { labelFor } from './history.js'
 import { icon } from './icons.js'
+import { outcomes, reasons, sources } from './activity.js'
 
 const $ = (id) => document.getElementById(id)
 const esc = (value) =>
@@ -17,7 +18,7 @@ function clock(ms) {
 }
 function duration(ms) {
   const sec = Math.round(ms / 1000)
-  return sec >= 60 ? Math.floor(sec / 60) + 'm ' + (sec % 60) + 's' : sec + 's'
+  return sec >= 60 ? Math.floor(sec / 60) + 'm' + (sec % 60 ? ' ' + (sec % 60) + 's' : '') : sec + 's'
 }
 const tool = (action, name, glyph) =>
   `<button type="button" class="icon" data-act="${action}" aria-label="${name}" title="${name}">${icon(glyph, 21)}</button>`
@@ -41,15 +42,28 @@ function driftText(s) {
 }
 function pageStatus(session) {
   if (session.paused) return 'Checks paused'
-  if (session.away) return 'Timer running outside Chrome'
+  if (session.away) return 'Checks paused · Chrome inactive'
   const p = session.page
-  if (!p) return 'Timer running'
+  if (!p) return session.skip ? 'Skipped · ' + reasons[session.skip.reason] : 'Waiting for a page'
   if (p.choice === 'correct') return 'Marked as on task'
   if (p.source === 'restricted') return 'Page unavailable · Timer running'
   if (p.choice === 'keep') return 'Off task · Reminder snoozed'
   if (p.source === 'pending') return 'Checking page…'
   if (p.verdict === false) return p.shown ? 'Possible distraction' : 'Couldn’t show prompt on this page'
   return p.verdict === true ? 'On task' : 'No clear match'
+}
+
+const activityIcons = {blocked:'block', kept:'clock', allowed:'check', corrected:'check', checking:'clock', skipped:'skip'}
+function logEntry({site, outcome, reason, source}) {
+  const label = outcomes[outcome]
+  const why = reasons[reason]
+  const detail = [sources[source],why].filter(Boolean).join(' · ')
+  const visible = outcome === 'skipped' && why ? label + ' · ' + why : label
+  const content = '<span class="log-site">' + esc(site) + '</span>' +
+    '<span class="outcome ' + esc(outcome) + '">' + icon(activityIcons[outcome], 13) + esc(visible) + '</span>'
+  return '<li>' + (detail && outcome !== 'skipped'
+    ? '<details><summary title="' + esc(detail) + '">' + content + '</summary><div class="log-source">' + esc(detail) + '</div></details>'
+    : '<div class="log-row">' + content + '</div>') + '</li>'
 }
 
 export async function mount(platform) {
@@ -68,6 +82,7 @@ export async function mount(platform) {
     status = 'unavailable',
     first = false,
     confirmClear = false,
+    confirmLog = false,
     denied = false,
     notice = ''
   const send = async (action, options = {}) => {
@@ -84,6 +99,17 @@ export async function mount(platform) {
     const back = `<div class="row">${tool('home', 'Back to timer', 'back')}<h1>${title}</h1></div>`
     return `<header>${!title || first ? home : back}<nav>${first ? '<span class="minor">Site report</span>' : !title ? tool('report', 'Site report', 'chart') + tool('settings', 'Settings', 'gear') : view === 'report' && report ? tool('refresh', 'Refresh report', 'reset') : ''}</nav></header>`
   }
+  function activity(session) {
+    const rows = session.activity ?? []
+    return `<section class="activity" aria-label="Activity log">
+      <div class="between log-heading"><h2>${icon('activity',16)}Activity log</h2>
+      ${!rows.length ? '' : confirmLog
+        ? '<div class="row">' + btn('keep-log','Cancel','link') + btn('clear-log','Clear log','link danger') + '</div>'
+        : btn('ask-log','Clear','link')}</div>
+      ${rows.length ? '<ol id="activity-list" aria-live="polite" aria-relevant="additions text" tabindex="0">' + rows.map(logEntry).join('') + '</ol>'
+        : '<p class="no-activity">No pages checked yet.</p>'}
+      </section>`
+  }
   function timer() {
     const s = state.active,
       p = s?.page
@@ -93,7 +119,9 @@ export async function mount(platform) {
       <i class="spark"></i><i class="spark two"></i>
       ${s ? '<div class="tag">' + (s.paused ? 'Paused' : drifting ? 'Off task · Timer paused' : 'Focused') + '</div>' : ''}
       <div class="clock" id="clock" role="timer">${clock(s ? remaining(s) : minutes * 60000)}</div></div>`
-    const method = platform.preview
+    const method = p?.source === 'domain' ? 'Block first'
+      : p?.source === 'user' ? 'Your correction'
+      : platform.preview
       ? 'Demo checks'
       : p?.source === 'labels'
         ? 'Site labels'
@@ -102,7 +130,7 @@ export async function mount(platform) {
           : 'Site labels'
     const setup = state.settings.ai && !s && ['downloadable', 'downloading'].includes(status)
     const footer = `<div class="foot">${btn(setup ? 'lab' : 'settings', icon(setup ? 'sparkle' : 'shield', 16) + (setup ? 'Set up Gemini Nano' : method) + icon('right', 13), '')}
-      <span>${s ? 'On this device' : platform.preview ? 'Interactive preview' : 'On this device'}</span></div>`
+      <span>${platform.preview ? 'Interactive preview' : 'On this device'}</span></div>`
     if (!s)
       return (
         header() +
@@ -126,8 +154,8 @@ export async function mount(platform) {
       scene +
       `
       <div class="progress"><div id="progress" style="width:${100 - remaining(s) / (s.minutes * 600)}%"></div></div>
-      <div class="detail"><h2>${esc(s.task)}</h2>
-        <div class="status">${icon(s.paused ? 'pause' : 'shield', 16)} ${statusText}${p && !s.paused && !s.away ? ' · ' + esc(p.site) : ''}</div>
+      <div class="detail"><h2 title="${esc(s.task)}">${esc(s.task)}</h2>
+        <div class="status">${icon(s.paused || s.away ? 'pause' : 'shield', 16)} <span>${statusText}${p && !s.paused && !s.away ? ' · ' + esc(p.site) : ''}</span></div>
       ${drifting && !s.paused ? '<p class="drift" id="drift">' + driftText(s) + '</p>' : ''}
       </div>
       ${
@@ -135,6 +163,7 @@ export async function mount(platform) {
           ? `<h2>End this session?</h2><div class="row buttons">${btn('continue', 'Go back', 'secondary')}${btn('finish', 'End session')}</div>`
           : `<div class="row">${btn('toggle', icon(s.paused ? 'play' : 'pause', 16) + (s.paused ? 'Resume' : 'Pause'))}${btn('end', icon('stop', 15) + 'End', 'secondary')}</div>`
       }
+      ${activity(s)}
       ${footer}`
     )
   }
@@ -142,9 +171,10 @@ export async function mount(platform) {
     return (
       header() +
       `<div class="recap">${art}
-      <h1>${r.completed ? 'Nice work!' : 'Session ended early.'}</h1><p class="lead">${r.completed ? 'You completed your session on ' + esc(r.task) + '.' : esc(r.task)}</p>
+      <h1>${r.completed ? 'Nice work!' : 'Session ended early.'}</h1><p class="lead" title="${esc(r.task)}">${esc(r.task)}</p>
       <div class="totals"><div><b>${duration(r.focused)}</b><span>Focused</span></div><div><b>${duration(r.drifted)}</b><span>Drifted</span></div><div><b>${r.drifts}</b><span>Detours</span></div></div>
-      <p class="note">Time outside Chrome counts as focused. Manual pauses don’t count.</p>
+      ${activity(r)}
+      <p class="note">Time outside Chrome counts as focused.</p>
       ${btn('new', 'Start another session ' + icon('arrow', 18))}
       ${btn('again', icon('reset', 15) + 'Repeat task', 'link bottomLink')}</div>`
     )
@@ -218,20 +248,48 @@ export async function mount(platform) {
       `<div class="scroll settings">
       ${toggle('ai', 'Use Gemini Nano', pref.ai ? info[status] : 'Only site labels are used. Unlabeled pages stay open.')}
       ${btn('lab', (status === 'available' ? 'Test 20 titles' : 'Model setup & accuracy test') + icon('external', 15), 'link')}
+      <section class="panel block-first">
+        <b>Block first</b>
+        <p>During focus, block these sites and their subdomains without reading titles. Keep visiting still works for 5 minutes.</p>
+        <form id="domain-form" class="row">
+          <input id="domain" aria-label="Domain to block" required type="text" inputmode="url" placeholder="example.com" autocomplete="off" spellcheck="false">
+          <button class="secondary" type="submit">Add</button>
+        </form>
+        <p id="domain-error" role="alert"></p>
+        <ul>${(state.blockFirst ?? []).map(domain=>`<li class="between"><span>${esc(domain)}</span><button type="button" class="icon" data-act="remove-domain" data-domain="${esc(domain)}" aria-label="Remove ${esc(domain)}" title="Remove ${esc(domain)}">${icon('close',14)}</button></li>`).join('')}</ul>
+      </section>
       ${toggle('nudges', 'AI-written nudges', 'Have Gemini write a short reminder for this task.')}
       ${toggle('notify', 'Session notifications', 'Let me know when the timer ends.')}
       <div class="panel"><b>History access</b>
       <p>${platform.preview ? 'The preview uses sample visits only.' : allowed ? 'Enabled for reports you open. Results are not saved.' : 'Off. The timer works without history access.'}</p>
       ${allowed && !platform.preview ? btn('revoke', 'Remove access', 'link') : ''}</div>
-      <div class="panel"><b>Local data</b><p>zeroin checks the active tab on your device. It saves your task until you dismiss the recap. It doesn’t store titles or full URLs.</p>
+      <div class="panel"><b>Local data</b><p>Activity stays on this device until you clear it or dismiss the recap. The log keeps site names and decisions. Titles and full URLs aren’t saved.</p>
       ${confirmClear ? `<p>Delete your site labels and last recap?</p><div class="row">${btn('cancel-clear', 'Cancel', 'link')}${btn('clear', 'Delete', 'link danger')}</div>` : state.active ? '<p>End the session to clear local data.</p>' : btn('confirm', 'Clear labels & recap', 'link danger')}
       <p role="status">${notice}</p></div></div>`
     )
   }
   function draw() {
+    const log = $('activity-list')
+    const top = log?.scrollTop || 0
+    const open = log ? Array.from(log.querySelectorAll('li'),li=>li.querySelector('details')?.open) : []
+    const sameLog = log && log.dataset.session === state.active?.id
+    app.classList.toggle('running',view === 'timer' && !!state.active)
+    app.classList.toggle('finished',view === 'timer' && !state.active && !!state.recap)
     app.innerHTML =
       (view === 'settings' ? settings() : view === 'report' ? reportView() : timer()) +
       '<div id="error" role="alert"></div>'
+    const next = $('activity-list')
+    if (next) {
+      next.dataset.session = state.active?.id ?? ''
+      if (sameLog) {
+        const offset = next.children.length - open.length
+        open.forEach((shown,i)=>{
+          const detail = next.children[i+offset]?.querySelector('details')
+          if (shown && detail) detail.open = true
+        })
+        if (top) next.scrollTop = top + Math.max(0,offset)*(next.firstElementChild?.offsetHeight || 0)
+      }
+    }
     platform.changed?.(state, view)
   }
   function home() {
@@ -243,6 +301,7 @@ export async function mount(platform) {
     first = false
     view = 'timer'
     confirmClear = false
+    confirmLog = false
     notice = ''
     denied = false
     draw()
@@ -307,6 +366,24 @@ export async function mount(platform) {
         await platform.revoke()
         allowed = await platform.hasHistory()
         break
+      case 'remove-domain': {
+        const top = app.querySelector('.scroll').scrollTop
+        await send('blockDomain', {host:button.dataset.domain,remove:true})
+        draw()
+        app.querySelector('.scroll').scrollTop = top
+        $('domain').focus({preventScroll:true})
+        return
+      }
+      case 'ask-log':
+        confirmLog = true
+        break
+      case 'keep-log':
+        confirmLog = false
+        break
+      case 'clear-log':
+        confirmLog = false
+        await send('clearActivity')
+        break
       case 'confirm':
         confirmClear = true
         break
@@ -347,6 +424,7 @@ export async function mount(platform) {
       case 'again':
       case 'new':
         if (action === 'again') task = state.recap.task
+        confirmLog = false
         await send('dismiss')
         draw()
         $('task')?.focus()
@@ -371,6 +449,18 @@ export async function mount(platform) {
   })
   app.addEventListener('submit', async (event) => {
     event.preventDefault()
+    if (event.target.id === 'domain-form') {
+      const top = app.querySelector('.scroll').scrollTop
+      try {
+        await send('blockDomain',{host:$('domain').value})
+        draw()
+        app.querySelector('.scroll').scrollTop=top
+        $('domain').focus({preventScroll:true})
+      } catch (e) {
+        if ($('domain-error')) $('domain-error').textContent=e.message
+      }
+      return
+    }
     if (!task.trim()) {
       $('task').setCustomValidity('What would you like to work on?')
       $('task').reportValidity()

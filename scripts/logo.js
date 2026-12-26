@@ -2,12 +2,12 @@
 import { PNG } from 'pngjs'
 import { writeFileSync } from 'node:fs'
 const colors = {
-  k: '29213f',
-  v: '7447d2',
-  l: 'b89afb',
-  d: '5332a2',
-  c: 'fff9e9',
-  p: 'ff9268',
+  k: '48233c',
+  v: 'e44c85',
+  l: 'ffacbf',
+  d: 'aa265b',
+  c: 'fff8e9',
+  p: 'ff9264',
   s: 'ffce91',
 }
 const mark = [

@@ -11,13 +11,13 @@
 }
 :root {
   color-scheme: light;
-  --ink: #29253c;
-  --muted: #6a6679;
-  --line: #e4deea;
-  --cream: #fffbf4;
-  --violet: #6743cb;
-  --dark: #4c32a0;
-  --lilac: #eee8ff;
+  --ink: #3b2331;
+  --muted: #755e68;
+  --line: #eddde0;
+  --cream: #fffaf3;
+  --rose: #bf2d65;
+  --dark: #941d4d;
+  --blush: #ffe3ec;
   --green: #337559;
 }
 * {
@@ -75,7 +75,7 @@ button:focus-visible,
 select:focus-visible,
 input:focus-visible,
 a:focus-visible {
-  outline: 3px solid #805ced;
+  outline: 3px solid #bf2d65;
   outline-offset: 3px;
 }
 svg {
@@ -150,7 +150,7 @@ nav {
 }
 .icon:hover,
 .icon.chosen {
-  background: var(--lilac);
+  background: var(--blush);
   color: var(--dark);
 }
 header > .row {
@@ -200,7 +200,7 @@ header h1 {
     normal 84px/0.94 Jersey,
     monospace;
   letter-spacing: 0;
-  color: #2c2049;
+  color: #451e35;
   text-shadow: 0 3px #fff3d388;
   display: flex;
   margin-top: 12px;
@@ -222,7 +222,7 @@ header h1 {
   font-weight: 850;
   letter-spacing: 1.8px;
   text-transform: uppercase;
-  color: #33214f;
+  color: #54213c;
 }
 .spark {
   position: absolute;
@@ -263,7 +263,7 @@ header h1 {
 }
 .preset,
 .secondary {
-  border: 1.3px solid #dcd6df;
+  border: 1.3px solid #e6cfd7;
   border-radius: 11px;
   background: #fffefa;
   min-height: 39px;
@@ -272,13 +272,13 @@ header h1 {
 }
 .preset:hover,
 .secondary:hover {
-  background: #f5f1ff;
+  background: #fff0f3;
 }
 .preset[aria-pressed='true'] {
-  border-color: var(--violet);
-  background: var(--lilac);
+  border-color: var(--rose);
+  background: var(--blush);
   color: var(--dark);
-  box-shadow: inset 0 0 0 0.6px var(--violet);
+  box-shadow: inset 0 0 0 0.6px var(--rose);
 }
 .field {
   position: relative;
@@ -289,7 +289,7 @@ header h1 {
 .field svg {
   position: absolute;
   left: 14px;
-  color: #837e90;
+  color: #91727e;
 }
 label[for='task'],
 .label {
@@ -301,7 +301,7 @@ input[type='text'],
 input[type='number'] {
   width: 100%;
   padding: 12px 14px;
-  border: 1.3px solid #d9d3df;
+  border: 1.3px solid #e2cbd2;
   border-radius: 12px;
   background: #fffefa;
   font-size: 15px;
@@ -312,13 +312,13 @@ input[type='number'] {
   padding-left: 43px;
 }
 input::placeholder {
-  color: #827d8d;
+  color: #816c76;
 }
 input[type='text']:focus,
 input[type='number']:focus {
   outline: 0;
-  border-color: var(--violet);
-  box-shadow: 0 0 0 3px #704ac41d;
+  border-color: var(--rose);
+  box-shadow: 0 0 0 3px #c72d6920;
 }
 .primary,
 .secondary {
@@ -330,19 +330,19 @@ input[type='number']:focus {
   padding: 0 16px;
 }
 .primary {
-  background: var(--violet);
+  background: var(--rose);
   color: #fff;
   font-size: 16px;
   font-weight: 730;
-  box-shadow: 0 3px 0 #432b8e;
+  box-shadow: 0 3px 0 #8e1d47;
   min-height: 49px;
 }
 .primary:hover:not(:disabled) {
-  background: #5935bb;
+  background: #a51e53;
   color: white;
 }
 .primary:active:not(:disabled) {
-  box-shadow: 0 1px 0 #432b8e;
+  box-shadow: 0 1px 0 #8e1d47;
   transform: translateY(2px);
 }
 .foot {
@@ -404,14 +404,14 @@ input[type='number']:focus {
   color: var(--muted);
 }
 .progress {
-  background: #e8e0f3;
+  background: #f6dae2;
   border-radius: 6px;
   height: 6px;
   margin-top: 13px;
   overflow: hidden;
 }
 .progress div {
-  background: var(--violet);
+  background: var(--rose);
   height: 100%;
   border-radius: 6px;
 }
@@ -434,12 +434,12 @@ input[type='number']:focus {
   line-height: 1.4;
   align-items: flex-start;
   text-align: left;
-  background: #f1ecfc;
+  background: #ffe9ef;
   border-radius: 12px;
   padding: 12px;
   gap: 10px;
   margin: 0 0 17px;
-  color: #5f517b;
+  color: #804359;
 }
 .intro .hint svg {
   margin-top: 1px;
@@ -477,7 +477,7 @@ input[type='number']:focus {
 .switch {
   position: relative;
   appearance: none;
-  background: #d6d2de;
+  background: #dfcdd3;
   width: 40px;
   height: 24px;
   border-radius: 26px;
@@ -494,11 +494,11 @@ input[type='number']:focus {
   border-radius: 50%;
   left: 3px;
   top: 3px;
-  box-shadow: 0 1px 3px #23184842;
+  box-shadow: 0 1px 3px #4c173242;
   transition: transform 0.15s;
 }
 .switch:checked {
-  background: var(--violet);
+  background: var(--rose);
 }
 .switch:checked:before {
   transform: translateX(16px);
@@ -524,8 +524,8 @@ input[type='number']:focus {
 }
 .pocket {
   margin-top: 13px;
-  background: #f1ecfc;
-  color: #503791;
+  background: #ffe9ef;
+  color: #92234d;
   padding: 14px;
   border-radius: 13px;
   font-size: 14px;
@@ -539,7 +539,7 @@ input[type='number']:focus {
 .tabs {
   display: flex;
   gap: 5px;
-  background: #eeeaf2;
+  background: #f9e9eb;
   padding: 4px;
   border-radius: 11px;
   margin: 15px 0 5px;
@@ -554,13 +554,13 @@ input[type='number']:focus {
 .tabs button[aria-pressed='true'] {
   background: #fffefa;
   color: var(--dark);
-  box-shadow: 0 1px 3px #2d205619;
+  box-shadow: 0 1px 3px #51162b19;
 }
 .list {
   height: 256px;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: #c6bbde transparent;
+  scrollbar-color: #deacba transparent;
   padding-right: 4px;
 }
 .site {
@@ -593,7 +593,7 @@ input[type='number']:focus {
   height: 5px;
 }
 .site select {
-  background: #eee9f7;
+  background: #faecee;
   border: 0;
   font-size: 11px;
   font-weight: 650;
@@ -611,11 +611,11 @@ input[type='number']:focus {
   color: #296345;
 }
 .site select[data-kind='Mixed'] {
-  background: #e9e2ff;
-  color: #543492;
+  background: #ffe0ea;
+  color: #952454;
 }
 .totals {
-  background: #ede6ff;
+  background: #ffe4eb;
   border-radius: 14px;
   display: flex;
   gap: 6px;
@@ -633,7 +633,7 @@ input[type='number']:focus {
 }
 .totals span {
   font-size: 12px;
-  color: #645782;
+  color: #83455c;
   font-weight: 600;
 }
 .empty {
@@ -710,10 +710,10 @@ input[type='number']:focus {
   margin-top: 5px;
 }
 #start .primary:disabled {
-  background: #7763bb;
+  background: #c23e70;
   color: #fff;
   opacity: 1;
-  box-shadow: 0 3px #56458a;
+  box-shadow: 0 3px #a22753;
 }
 .site select[data-kind='Work'] {
   background: #dfeafb;
