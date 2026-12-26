@@ -205,6 +205,7 @@ test('switches, stable titles and video changes log exactly one row per check', 
   assert.deepEqual(s.activity, [{ site: 'youtube.com', outcome: 'allowed', source: 'nano' }])
   visit(state, await check(state, { ...video, title: 'Different lesson' }), 2000)
   resolveCheck(state, s.page.token, { source: 'labels', reason: 'timeout' }, 2200)
+  gateShown(s)
   assert.equal(s.activity[0].reason, 'timeout')
   visit(state, await check(state, page('www.youtube.com', '/watch?v=v2')), 2300, { defer: true })
   const stale = s.page.token
@@ -305,5 +306,68 @@ test('video navigation exposes no video metadata to the classifier', async () =>
       'titleKey',
     ])
     assert.ok(!JSON.stringify(info).includes('example1234'))
+  }
+})
+
+for (const reason of ['timeout', 'unsure', 'error']) {
+  test(reason + ' pauses a Study page without caching a negative AI verdict', async () => {
+    const state = start()
+    const s = state.active
+    state.labels['youtube.com'] = 'Study'
+    const lecture = await check(state, page('youtube.com', '/watch?v=lecture'))
+    visit(state, lecture, 1000)
+    const token = s.page.token
+    assert.ok(resolveCheck(state, token, { reason }, 4000))
+    assert.equal(s.mode, 'drift')
+    assert.deepEqual(s.verdicts, {})
+    assert.equal(s.activity[0].outcome, 'checking')
+    gateShown(s)
+    assert.deepEqual(s.activity[0], {
+      site: 'youtube.com',
+      outcome: 'blocked',
+      source: 'unresolved',
+      reason,
+    })
+    assert.equal(resolveCheck(state, token, { source: 'nano', verdict: true }, 4200), false)
+    assert.equal(s.mode, 'drift')
+    assert.ok(decide(state, token, 'correct', 5000))
+    assert.equal(s.mode, 'focus')
+    assert.equal(s.counts.drifts, 0)
+    assert.equal(resolveCheck(state, token, { source: 'nano', verdict: false }, 5300), false)
+    assert.equal(s.page.source, 'user')
+  })
+}
+
+test('a timeout respects Keep visiting in the same tab and retries in another tab', async () => {
+  const state = start(),
+    s = state.active
+  for (const [i, tabId] of [1, 1, 2].entries()) {
+    const now = 1000 + i * 5000
+    const info = await check(state, page('youtube.com', '/watch?v=' + i, tabId))
+    assert.ok(visit(state, info, now))
+    assert.ok(resolveCheck(state, s.page.token, { reason: 'timeout' }, now + 3000))
+    gateShown(s)
+    assert.equal(s.activity[0].outcome, i === 1 ? 'kept' : 'blocked')
+    if (i === 0) assert.ok(decide(state, s.page.token, 'keep', now + 3500))
+  }
+})
+
+test('AI off or unavailable still uses site labels', async () => {
+  for (const ai of [true, false]) {
+    for (const label of ['Study', 'Entertainment']) {
+      const state = start(),
+        s = state.active
+      state.settings.ai = ai
+      state.labels['youtube.com'] = label
+      visit(state, await check(state, page('youtube.com')), 1200)
+      resolveCheck(
+        state,
+        s.page.token,
+        { source: 'labels', reason: ai ? 'unavailable' : 'disabled' },
+        1500,
+      )
+      assert.equal(s.page.source, 'labels')
+      assert.equal(s.page.verdict, label === 'Study')
+    }
   }
 })

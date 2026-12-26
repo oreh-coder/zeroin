@@ -31,6 +31,7 @@ async function check({ id, input, ai, label }) {
             : 'error'
     }
   }
+  if (reason !== 'disabled' && reason !== 'unavailable') return { reason }
   return { ...(await backup), reason }
 }
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {

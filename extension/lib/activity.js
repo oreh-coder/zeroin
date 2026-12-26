@@ -74,6 +74,7 @@ export const reasons = {
 export const sources = {
   domain: 'Block first',
   nano: 'Gemini Nano',
+  unresolved: 'No AI verdict',
   labels: 'Site labels',
   rules: 'Demo',
   user: 'Your correction',

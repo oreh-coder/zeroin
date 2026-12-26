@@ -30,7 +30,7 @@ const info = {
   unavailable: 'Gemini Nano is unavailable here. zeroin will use site labels.',
   downloadable: 'Chrome needs to download Gemini Nano. Site labels apply until then.',
   downloading: 'Chrome is downloading Gemini Nano. Site labels apply until then.',
-  available: 'If Gemini can’t decide within 3 seconds, zeroin uses the site label.',
+  available: 'If Gemini is unsure, fails or takes over 3 seconds, zeroin pauses and asks you.',
 }
 function driftText(s) {
   return 'Drifted ' + duration(totals(s).drifted)
@@ -42,7 +42,9 @@ function pageStatus(session) {
   if (!p) return session.skip ? 'Skipped · ' + reasons[session.skip.reason] : 'Waiting for a page'
   if (p.choice === 'correct') return 'Marked as on task'
   if (p.source === 'restricted') return 'Page unavailable · Timer running'
-  if (p.choice === 'keep') return 'Off task · Allowed in this tab'
+  if (p.choice === 'keep')
+    return p.source === 'unresolved' ? 'Allowed in this tab' : 'Off task · Allowed in this tab'
+  if (p.source === 'unresolved' && p.shown) return reasons[p.reason]
   if (p.source === 'pending') return 'Checking page…'
   if (p.verdict === false) return p.shown ? 'Possible distraction' : 'Couldn’t show prompt on this page'
   return p.verdict === true ? 'On task' : 'No clear match'
@@ -60,7 +62,10 @@ function logEntry({ site, outcome, reason, source }) {
   const label = outcomes[outcome]
   const why = reasons[reason]
   const detail = [sources[source], why].filter(Boolean).join(' · ')
-  const visible = outcome === 'skipped' && why ? label + ' · ' + why : label
+  const visible =
+    (outcome === 'skipped' || (source === 'unresolved' && outcome === 'blocked')) && why
+      ? label + ' · ' + why
+      : label
   const content =
     '<span class="log-site" title="' +
     esc(site) +
@@ -70,6 +75,7 @@ function logEntry({ site, outcome, reason, source }) {
     (detail && outcome !== 'skipped' ? icon('down', 12) : '') +
     '<span class="outcome ' +
     esc(outcome) +
+    (source === 'unresolved' && outcome === 'blocked' ? ' unresolved' : '') +
     '">' +
     icon(activityIcons[outcome], 13) +
     esc(visible) +
@@ -152,7 +158,7 @@ export async function mount(platform) {
     const drifting = s?.mode === 'drift'
     const scene = `<div class="scenery ${s ? 'sessions' : ''}">
       <i class="spark"></i><i class="spark two"></i>
-      ${s ? '<div class="tag">' + (s.paused ? 'Paused' : drifting ? 'Off task · Timer paused' : 'Focused') + '</div>' : ''}
+      ${s ? '<div class="tag">' + (s.paused ? 'Paused' : drifting ? (p?.source === 'unresolved' ? 'Timer paused' : 'Off task · Timer paused') : 'Focused') + '</div>' : ''}
       <div class="clock" id="clock" role="timer">${clock(s ? remaining(s) : minutes * 60000)}</div></div>`
     const method =
       p?.source === 'domain'
@@ -161,7 +167,7 @@ export async function mount(platform) {
           ? 'Your correction'
           : platform.preview
             ? 'Demo checks'
-            : p?.source === 'nano'
+            : p?.source === 'nano' || p?.source === 'unresolved'
               ? 'Gemini Nano'
               : p?.source === 'labels'
                 ? 'Site labels'
@@ -274,7 +280,7 @@ export async function mount(platform) {
           .join('') ||
         `<p class="empty">${rows.length ? 'No sites labeled Entertainment yet. Choose a label in All visits.' : 'No web visits found in the last 30 days.'}</p>`
       }${matching.length > limit ? btn('more', 'Show more sites', 'link') : ''}</div>
-      <p class="note">${report.skipped ? 'Some history was unavailable. ' : ''}If a title is unclear, zeroin pauses on sites you mark Entertainment.</p>
+      <p class="note">${report.skipped ? 'Some history was unavailable. ' : ''}When AI is off or unavailable, zeroin pauses on sites you mark Entertainment.</p>
       ${btn('home', (state.active ? 'Back to timer' : 'Set up timer') + icon('arrow', 17))}`
     )
   }

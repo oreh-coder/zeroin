@@ -46,7 +46,9 @@ To turn on title checks, open **Settings → Model setup & accuracy test**. Chro
 
 During a session, **Activity log** shows the most recent tab, page or video first. Each row shows the site and decision. Click the row to see how zeroin decided. A skipped check shows its reason right away. The log holds up to 100 entries and stays with the session recap. **Clear** removes those entries without changing the timer or site report.
 
-In **Settings → Block first**, add a domain or paste a web address. Only the domain is saved. Facebook and Messenger are on the list by default. On YouTube, Gemini Nano checks each video title against your task when available. When you visit a listed site or one of its subdomains, zeroin shows the reminder without waiting for a title or asking Gemini to classify the page. Removing a domain restores the usual title and site-label checks. A site marked Entertainment can still trigger a reminder if the title check is inconclusive.
+In **Settings → Block first**, add a domain or paste a web address. Only the domain is saved. Facebook and Messenger are on the list by default. On YouTube, Gemini Nano checks each video title against your task when available. When you visit a listed site or one of its subdomains, zeroin shows the reminder without waiting for a title or asking Gemini to classify the page. Removing a domain restores the usual title and site-label checks. If Gemini Nano is off or unavailable, zeroin uses site labels.
+
+If a check takes longer than three seconds, fails or returns `unsure`, zeroin pauses and asks whether the page helps with your task. The reminder and **Activity log** show why. Choose **This is on task** to count the pause as focused time. A late reply won’t override your choice.
 
 | During focus | Edit domains | Domain reminder |
 | --- | --- | --- |
@@ -65,7 +67,7 @@ If you focus for 10 minutes, drift for 3 and then focus for another 15, you fini
 - **This is on task** resumes the timer and counts the mistaken pause as focused time. For the rest of the session, zeroin remembers that page. If you switch to another video, zeroin checks it separately.
 - **End** opens a [results tab](docs/results.png). Finish a session or stop early to see focused and drifted time.
 
-The chart button opens the 30-day report. It ranks sites by visit frequency, including visits outside focus sessions. Edit a label to change the Entertainment filter and how zeroin handles uncertain titles. You can revoke history access in Settings.
+The chart button opens the 30-day report. It ranks sites by visit frequency, including visits outside focus sessions. Edit a label to change the Entertainment filter and how zeroin handles that site when AI is off or unavailable. You can revoke history access in Settings.
 
 Open the popup with Alt+Shift+F or Control+Shift+F on macOS when available. Assign a pause shortcut at `chrome://extensions/shortcuts`.
 

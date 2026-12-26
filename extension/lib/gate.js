@@ -1,6 +1,6 @@
 // Self-contained for chrome.scripting.executeScript's isolated world.
 // The preview uses the same UI with an in-memory action handler.
-export async function showGate({ token, task, site, remainingMs, source, art, nudge }, preview) {
+export async function showGate({ token, task, site, remainingMs, source, reason, art, nudge }, preview) {
   globalThis.__zeroinNotice?.()
   const runtime = preview ? null : chrome.runtime
   const slot = '__zeroinPrompt'
@@ -53,24 +53,38 @@ export async function showGate({ token, task, site, remainingMs, source, art, nu
   image.addEventListener('error', () => image.remove())
   image.src = art
   const section = el('section', dialog)
+  const issue =
+    source === 'unresolved' &&
+    {
+      timeout: ['Check timed out', 'Gemini Nano didn’t answer within 3 seconds.'],
+      unsure: ['Unsure', 'Gemini Nano couldn’t tell from the page title.'],
+      error: ['Check failed', 'The page check failed.'],
+    }[reason]
   el(
     'small',
     section,
     'zeroin  ·  ' +
-      (source === 'domain'
-        ? 'Block first'
-        : source === 'nano'
-          ? 'Gemini Nano'
-          : source === 'rules'
-            ? 'Demo'
-            : 'Site label') +
+      (issue
+        ? issue[0]
+        : source === 'domain'
+          ? 'Block first'
+          : source === 'nano'
+            ? 'Gemini Nano'
+            : source === 'rules'
+              ? 'Demo'
+              : 'Site label') +
       '  ·  ' +
       site,
   )
-  const title = el('h2', section, nudge || 'Ready to get back to your task?')
+  const title = el(
+    'h2',
+    section,
+    issue ? 'Is this part of your task?' : nudge || 'Ready to get back to your task?',
+  )
   title.id = 'prompt-title'
   el('p', section, 'You’re working on')
   el('strong', section, task)
+  if (issue) el('p', section, issue[1])
   const sec = Math.ceil(remainingMs / 1000)
   const clock = [Math.floor(sec / 60), sec % 60].map((n) => String(n).padStart(2, '0')).join(':')
   el('p', section, 'Timer paused with ' + clock + ' left.')

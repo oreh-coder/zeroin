@@ -132,7 +132,7 @@ async function analyze(s, info, ai, label) {
     result = await Promise.race([
       engine({ action: 'check', id, input, ai, label }),
       new Promise((resolve) => {
-        timer = setTimeout(() => resolve({ source: 'labels', reason: 'timeout' }), 3100)
+        timer = setTimeout(() => resolve({ reason: ai ? 'timeout' : 'disabled' }), 3000)
       }),
     ])
   } catch {
@@ -141,7 +141,7 @@ async function analyze(s, info, ai, label) {
     clearTimeout(timer)
     inflight.delete(id)
   }
-  result ??= { source: 'labels', verdict: null, reason: 'error' }
+  result ??= { reason: ai ? 'error' : 'disabled' }
   await run(async (state) => {
     const current = state.active
     if (current?.page?.token !== id || current.away || current.paused) return
@@ -226,6 +226,7 @@ async function intervene({ active: s, settings }) {
           remainingMs: remaining(s),
           site: p.site,
           source: p.source,
+          reason: p.reason,
           art,
           nudge: settings.nudges ? s.nudge : '',
         },
@@ -258,7 +259,7 @@ function prepareModel(state) {
         if (current.active?.id !== s.id || !current.settings.ai || !current.settings.nudges) return
         current.active.nudge = text
         const p = current.active.page
-        if (p?.shown) sendPage(p, { action: 'line', text })
+        if (p?.shown && p.source !== 'unresolved') sendPage(p, { action: 'line', text })
       })
     })
     .catch(() => {})

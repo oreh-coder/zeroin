@@ -6,7 +6,7 @@ zeroin runs on your device. It has no server or analytics. Chrome can download G
 
 You can skip the report and use the timer. If you opt in, Chrome grants access to its history API. zeroin searches for web pages visited in the last 30 days. Chrome can return older visits for a repeated URL, so zeroin checks the timestamps before counting. The report may include synced history available to Chrome. Reloading a page may count as another visit.
 
-After the first invitation, zeroin queries history only when you open or refresh the report. Closing the popup or leaving the report discards the visit counts and raw results. The labels you change stay on your device. They also help zeroin decide whether to pause when a title is unclear.
+After the first invitation, zeroin queries history only when you open or refresh the report. Closing the popup or leaving the report discards the visit counts and raw results. The labels you change stay on your device. They also help zeroin decide whether to pause when AI is off or unavailable.
 
 **Settings → Remove access** revokes the history permission. **Clear labels & recap** deletes your saved labels and last session recap. Both leave your Chrome history intact.
 

@@ -929,6 +929,7 @@ input[type='number']:focus {
   background: #ffe0e5;
   color: #a72148;
 }
+.outcome.unresolved,
 .outcome.kept {
   background: #ffebce;
   color: #85480d;

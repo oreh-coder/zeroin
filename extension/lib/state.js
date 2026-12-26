@@ -299,14 +299,17 @@ export function resolveCheck(state, token, result, now = Date.now()) {
   const s = state.active,
     p = s?.page
   if (!p || s.paused || s.away || p.token !== token || p.source !== 'pending') return false
-  const certain = typeof result.verdict === 'boolean' && result.source !== 'labels'
+  // A failed check pauses this visit only. Never cache it as a model verdict.
+  const unresolved = state.settings.ai && ['timeout', 'unsure', 'error'].includes(result.reason)
+  const certain = !unresolved && typeof result.verdict === 'boolean' && result.source !== 'labels'
   // A site label can be edited while the offscreen worker is checking the title.
   const freshLabel = result.source === 'labels' && result.label === (state.labels[p.site] ?? null)
-  const verdict =
-    certain || (freshLabel && typeof result.verdict === 'boolean')
+  const verdict = unresolved
+    ? false
+    : certain || (freshLabel && typeof result.verdict === 'boolean')
       ? result.verdict
       : labelAllows(p.site, state.labels)
-  const source = certain ? result.source : 'labels'
+  const source = unresolved ? 'unresolved' : certain ? result.source : 'labels'
   if (certain && source !== 'domain') s.verdicts[verdictKey(p)] = { verdict, source }
   Object.assign(p, {
     checked: now,

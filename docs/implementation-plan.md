@@ -61,7 +61,7 @@ Use English tasks and page titles for the demo. Send only the task, domain and t
 
 - `on_task` keeps the timer running.
 - `off_task` pauses it.
-- `unsure` uses the site label. The same rule applies if the model is missing, slow or returns an invalid answer.
+- `unsure`, a failed check or a three-second timeout pauses the timer and prompts the student. Use site labels when AI is off or unavailable.
 
 Start with Facebook, Instagram, TikTok, X, Reddit and Netflix marked as distractions. YouTube follows the same rules as other sites. A specific page can still be relevant on a site you usually visit for entertainment. Save definite answers for the session. Let zeroin reconsider an uncertain page when you return.
 
