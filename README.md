@@ -4,7 +4,9 @@ Choose a task and how much time you want to spend on it. If a browser tab takes 
 
 [Download zeroin for Chrome](https://github.com/oreh-coder/zeroin/releases/latest/download/zeroin.zip) · [Installation guide](#install-in-chrome)
 
-![The zeroin focus timer and pixel-art sunset](docs/zeroin-preview.jpg)
+![The zeroin timer set for 25 minutes of calculus homework](docs/zeroin-preview.jpg)
+
+*These screenshots show the [interactive demo](#try-the-demo), which uses sample visits and simulated checks.*
 
 ## Gemini Nano benchmark
 
@@ -56,7 +58,7 @@ If you focus for 10 minutes, drift for 3 and then focus for another 15, you fini
 
 | First use | Optional history report | Off-task tab |
 | --- | --- | --- |
-| ![History invitation](docs/welcome.jpg) | ![Sample visit counts](docs/report.jpg) | ![Paused countdown](docs/detour.jpg) |
+| ![History invitation](docs/welcome.jpg) | ![Sample visit counts](docs/report.jpg) | ![YouTube reminder with Close tab, Keep visiting and This is on task](docs/detour.jpg) |
 
 - **Close tab** closes the current page and checks the tab you return to.
 - **Keep visiting** or Escape remembers this site in the current tab until you close the tab or end the session. Returning to an off-task page shows a small notice. Click Dismiss or wait four seconds. Opening the same site in a new tab brings back the full prompt if the page is off task. The countdown stays paused on unrelated pages. A relevant page resumes it.
