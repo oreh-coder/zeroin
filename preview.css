@@ -1,0 +1,36 @@
+@import './extension/result.css';
+#sim {
+  margin: 20px auto 0;
+  padding: 13px;
+  border-radius: 18px;
+  background: #28233cf0;
+  color: white;
+  box-shadow: 0 3px 0 #1d1733;
+}
+.demo-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #efe6ff;
+  margin: 0 0 10px;
+  font-weight: 700;
+}
+.choices {
+  display: flex;
+  gap: 7px;
+  justify-content: center;
+}
+.choices button {
+  background: #463964;
+  padding: 9px 10px;
+  border-radius: 9px;
+  font-size: 13px;
+  flex: auto;
+}
+.choices button[aria-pressed='true'],
+.choices button:hover {
+  background: #efe9ff;
+  color: #452e91;
+}
