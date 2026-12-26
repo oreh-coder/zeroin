@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>zeroin — On-device AI</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="lab.css" />
+    <link rel="icon" href="assets/zero32.png" />
+  </head>
+  <body>
+    <main>
+      <div class="brand"><img src="assets/zero48.png" alt="" /> zeroin</div>
+      <div class="scenery small"></div>
+      <h1>On-device AI</h1>
+      <p class="lead" id="availability" role="status">Checking Gemini Nano availability…</p>
+      <button class="primary" id="setup" hidden>Download Gemini Nano</button>
+      <h2>How well does zeroin recognize a relevant tab?</h2>
+      <p class="lead">
+        Choose a set of 20 titles. The goal is 18 correct. An uncertain answer, a timeout or an error
+        counts as a miss.
+      </p>
+      <label for="dataset">Test set</label>
+      <select id="dataset">
+        <option value="public">Public YouTube titles · Math</option>
+        <option value="examples">Sample titles · Math, history and Python</option>
+      </select>
+      <p class="lead" id="source"></p>
+      <div class="row">
+        <button class="primary" id="nano" disabled>Test Gemini Nano</button
+        ><button class="secondary" id="local">Compare keyword rules</button>
+      </div>
+      <p id="score" role="status" class="pocket">Choose a test to see its results.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Page title</th>
+            <th>Expected</th>
+            <th>Actual</th>
+            <th>Latency</th>
+          </tr>
+        </thead>
+        <tbody id="results"></tbody>
+      </table>
+      <p class="lead">
+        Latency measures the title check only. The keyword comparison is a separate benchmark. In a live
+        session, zeroin uses your site labels if Gemini is unavailable or unsure.
+      </p>
+    </main>
+    <script type="module" src="lab.js"></script>
+  </body>
+</html>
