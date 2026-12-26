@@ -118,7 +118,7 @@ export async function mount(platform) {
     else app.textContent = error.message
   }
   function header(title) {
-    const home = `<div class="brand"><img src="${platform.logo ?? 'assets/zero48.png'}" alt="">zeroin<span class="audience">for students</span></div>`
+    const home = `<div class="brand"><img src="${platform.logo ?? 'assets/zero48.png'}" alt=""><span class="wordmark">zeroin</span><span class="audience">for students</span></div>`
     const back = `<div class="row">${tool('home', 'Back to timer', 'back')}<h1>${title}</h1></div>`
     return `<header>${!title || first ? home : back}<nav>${first ? '<span class="minor">Site report</span>' : !title ? tool('report', 'Site report', 'chart') + tool('settings', 'Settings', 'gear') : view === 'report' && report ? tool('refresh', 'Refresh report', 'reset') : ''}</nav></header>`
   }

@@ -26,23 +26,28 @@ function page(host, path = '/private?message=secret', id = 1, title = 'Private t
 }
 const check = (state, tab) => describe(tab, state.active, state.blockFirst)
 
-test('older installs get the three defaults once, preserving edits and ongoing sessions', () => {
+test('older installs get the two defaults once, preserving edits and ongoing sessions', () => {
   const state = start()
   delete state.blockFirst
   delete state.active.activity
   restoreState(state)
   assert.deepEqual(state.active.activity, [])
-  assert.deepEqual(state.blockFirst, ['facebook.com', 'messenger.com', 'youtube.com'])
+  assert.deepEqual(state.blockFirst, ['facebook.com', 'messenger.com'])
   for (const host of [...state.blockFirst]) command(state, { action: 'blockDomain', host, remove: true })
   assert.deepEqual(restoreState(state).blockFirst, [])
 })
 
-test('upgrade the old preset once and preserve custom lists', () => {
-  const state = restoreState({ blockFirst: ['facebook.com', 'messenger.com'] })
-  assert.ok(state.blockFirst.includes('youtube.com'))
-  command(state, { action: 'blockDomain', host: 'youtube.com', remove: true })
-  assert.deepEqual(restoreState(state).blockFirst, ['facebook.com', 'messenger.com'])
-  assert.deepEqual(restoreState({ blockFirst: [] }).blockFirst, [])
+test('remove YouTube from the 1.4 preset once and respect later additions', () => {
+  const preset = ['facebook.com', 'messenger.com', 'youtube.com']
+  const state = restoreState({ blockDefaultsVersion: 2, blockFirst: preset })
+  assert.deepEqual(state.blockFirst, ['facebook.com', 'messenger.com'])
+  command(state, { action: 'blockDomain', host: 'youtube.com' })
+  assert.deepEqual(restoreState(state).blockFirst, preset)
+})
+
+test('keep custom lists when updating Block first', () => {
+  for (const list of [[], ['youtube.com'], ['facebook.com', 'messenger.com', 'youtube.com', 'x.com']])
+    assert.deepEqual(restoreState({ blockDefaultsVersion: 2, blockFirst: [...list] }).blockFirst, list)
 })
 
 test('rules store domains only and respect host boundaries', () => {
@@ -80,9 +85,6 @@ test('Block first never reads a title or waits for a classifier, even with a Stu
     'm.facebook.com',
     'chat.messenger.com',
     'messenger.com.',
-    'youtube.com',
-    'www.youtube.com',
-    'music.youtube.com',
   ]) {
     const tab = {
       id: 1,
@@ -112,7 +114,6 @@ test('a newly added rule wins over a pending title verdict, removal restores tit
   const state = start(),
     s = state.active,
     tab = page('www.youtube.com', '/watch?v=aa')
-  command(state, { action: 'blockDomain', host: 'youtube.com', remove: true })
   const input = await check(state, tab)
   assert.equal(input.title, tab.title)
   assert.ok(visit(state, input))
@@ -132,6 +133,7 @@ test('a newly added rule wins over a pending title verdict, removal restores tit
 test('correcting a YouTube lecture resumes focus without allowing the next video', async () => {
   const state = start()
   const s = state.active
+  command(state, { action: 'blockDomain', host: 'youtube.com' })
   const video = (id) => check(state, page('www.youtube.com', '/watch?v=' + id))
   visit(state, await video('lecture'), 1200)
   gateShown(s)
@@ -150,6 +152,7 @@ test('correcting a YouTube lecture resumes focus without allowing the next video
 test('YouTube passes follow video changes only in the original tab', async () => {
   const state = start()
   const s = state.active
+  command(state, { action: 'blockDomain', host: 'youtube.com' })
   const video = (id, tab) => check(state, page('www.youtube.com', '/watch?v=' + id, tab))
   visit(state, await video('a', 1), 1100)
   gateShown(s)
@@ -191,7 +194,6 @@ test('Keep visiting stays in one tab even after ten minutes', async () => {
 test('switches, stable titles and video changes log exactly one row per check', async () => {
   const state = start(),
     s = state.active
-  command(state, { action: 'blockDomain', host: 'youtube.com', remove: true })
   const video = page('www.youtube.com', '/watch?v=v1')
   const loading = await check(state, { ...video, title: '' })
   const loaded = await check(state, video)
@@ -292,7 +294,6 @@ test('log is capped, local to the session, contains no title, URL or tab id and 
 
 test('video navigation exposes no video metadata to the classifier', async () => {
   const state = start()
-  command(state, { action: 'blockDomain', host: 'youtube.com', remove: true })
   for (const path of ['/watch?v=example1234', '/shorts/example1234', '/live/example1234']) {
     const info = await check(state, page('www.youtube.com', path))
     assert.deepEqual(Object.keys(info).sort(), [

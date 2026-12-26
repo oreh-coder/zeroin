@@ -136,10 +136,9 @@ header {
 }
 .brand {
   gap: 7px;
-  font-size: 26px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.032em;
+}
+.brand .wordmark {
+  font: 36px/1 Jersey, monospace;
 }
 .brand .audience {
   white-space: nowrap;
@@ -1014,8 +1013,10 @@ input[type='number']:focus {
     padding-inline: 12px;
   }
   .brand {
-    font-size: 23px;
     gap: 6px;
+  }
+  .brand .wordmark {
+    font-size: 30px;
   }
   .brand .audience {
     font-size: 12px;

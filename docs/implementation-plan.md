@@ -45,7 +45,7 @@ The popup displays the time left. Chrome alarms handle the deadline, toolbar bad
 1. **Check the model.** Let the user start the download and see its progress. Use an offscreen extension document for the Prompt API. Confirm the model can start a fresh session on the demo laptop.
 2. **Run the clock.** Start a one-minute session. Close the popup, reopen it and confirm the countdown stayed accurate. Pause and resume once.
 3. **Add the reminder.** Watch the active tab in the focused window. Handle page changes inside a site, including YouTube’s player. Use one keyboard-accessible dialog, leave full screen and pause any media that starts while the dialog is open. If Chrome prevents the prompt from appearing, let the timer run.
-4. **Check the domain first.** Apply the editable list to exact domains and their subdomains. Start with Facebook, Messenger and YouTube. On other pages, use Gemini Nano when available. Discard stale answers when tabs, pages, titles or rules change.
+4. **Check the domain first.** Apply the editable list to exact domains and their subdomains. Start with Facebook and Messenger. On other pages, use Gemini Nano when available. Discard stale answers when tabs, pages, titles or rules change.
 5. **Finish the session.** Save the totals, clear the badge and remove any prompt. Verify that reaching the goal and stopping early give different results.
 6. **Add the optional features.** Prepare a short reminder when the session starts so it never delays the buttons. Offer the 30-day site report on first use. After that, run it only when someone opens or refreshes it.
 

@@ -38,13 +38,13 @@ Use desktop Chrome 138 or later.
 
 To update, replace the files in the folder you loaded, then click **Reload** on the zeroin card in `chrome://extensions`. Check the version number on the card.
 
-To turn on title checks, open **Settings → Model setup & accuracy test**. Chrome may need to download Gemini Nano. Start the download on the device you’ll use, then run **Test Gemini Nano**. If it’s unavailable, zeroin uses site labels. For video title checks, remove YouTube from **Settings → Block first**.
+To turn on title checks, open **Settings → Model setup & accuracy test**. Chrome may need to download Gemini Nano. Start the download on the device you’ll use, then run **Test Gemini Nano**. If it’s unavailable, zeroin uses site labels.
 
 ## Check what zeroin is doing
 
 During a session, **Activity log** shows the most recent tab, page or video first. Each row shows the site and decision. Click the row to see how zeroin decided. A skipped check shows its reason right away. The log holds up to 100 entries and stays with the session recap. **Clear** removes those entries without changing the timer or site report.
 
-In **Settings → Block first**, add a domain or paste a web address. Only the domain is saved. Facebook, Messenger and YouTube are on the list by default. Remove YouTube if you want Gemini Nano to check each video title. When you visit a listed site or one of its subdomains, zeroin shows the reminder without waiting for a title or asking Gemini to classify the page. Removing a domain restores the usual title and site-label checks. A site marked Entertainment can still trigger a reminder if the title check is inconclusive.
+In **Settings → Block first**, add a domain or paste a web address. Only the domain is saved. Facebook and Messenger are on the list by default. On YouTube, Gemini Nano checks each video title against your task when available. When you visit a listed site or one of its subdomains, zeroin shows the reminder without waiting for a title or asking Gemini to classify the page. Removing a domain restores the usual title and site-label checks. A site marked Entertainment can still trigger a reminder if the title check is inconclusive.
 
 | During focus | Edit domains | Domain reminder |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ Open the popup with Alt+Shift+F or Control+Shift+F on macOS when available. Assi
 
 ## Try the demo
 
-Open `dist/zeroin-demo.html` after building, or use the local preview. Remove YouTube from **Settings → Block first**. Enter “homework math” and choose **1 min**. Switch from **Calculus lecture** to **Funny Short**. Choose **Keep visiting** and try **Next Short**, then return to the lecture. Try **Facebook** and **Messenger** to see domain checks. **New tab** shows a skipped check. Open a row in the activity log to see the source.
+Open `dist/zeroin-demo.html` after building, or use the local preview. Enter “homework math” and choose **1 min**. Switch from **Calculus lecture** to **Funny Short**. Choose **Keep visiting** and try **Next Short**, then return to the lecture. Try **Facebook** and **Messenger** to see domain checks. **New tab** shows a skipped check. Open a row in the activity log to see the source.
 
 The standalone demo uses sample visits and scripted tab decisions. It doesn’t access Chrome history or close real tabs. To test the installed extension with Gemini Nano, open [a calculus lecture](https://www.youtube.com/watch?v=WUvTyaaNkzM) and [a funny animal video](https://www.youtube.com/watch?v=30cHKnzZtOk) in separate tabs.
 

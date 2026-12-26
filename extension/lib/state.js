@@ -10,21 +10,22 @@ export const initial = () => ({
   recap: null,
   labels: {},
   blockFirst: [...defaultBlocks],
-  blockDefaultsVersion: 2,
+  blockDefaultsVersion: 3,
 })
 
 // Older installs stored a wall-clock deadline. Carry the unused portion forward.
 export function restoreState(saved, now = Date.now()) {
   const state = saved ?? initial()
   state.blockFirst ??= [...defaultBlocks]
-  if ((state.blockDefaultsVersion ?? 1) < 2) {
-    // Upgrade the original preset once. Leave custom lists alone.
+  if ((state.blockDefaultsVersion ?? 1) < 3) {
+    // Only replace the v1.4 preset. Keep user-defined lists intact.
     if (
-      state.blockFirst.length === 2 &&
-      ['facebook.com', 'messenger.com'].every((d) => state.blockFirst.includes(d))
+      state.blockDefaultsVersion === 2 &&
+      state.blockFirst.length === 3 &&
+      ['facebook.com', 'messenger.com', 'youtube.com'].every((d) => state.blockFirst.includes(d))
     )
-      state.blockFirst.push('youtube.com')
-    state.blockDefaultsVersion = 2
+      state.blockFirst = [...defaultBlocks]
+    state.blockDefaultsVersion = 3
   }
   const s = state.active
   if (s) s.activity ??= []
